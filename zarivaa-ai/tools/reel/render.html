@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Zarivaa reel: render page</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>html,body{margin:0;background:#0e0f0c;overflow:hidden} canvas{display:block;width:1920px;height:1080px}</style>
+</head>
+<body>
+  <!-- Render target for tools/reel/render.mjs: window.seek(t) draws the frame for time t. -->
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <script type="module">
+    import { drawReel, DURATION } from '/src/reel/scene.js';
+    import { renderSoundtrack, toWav } from '/src/reel/audio.js';
+    const ctx = document.getElementById('c').getContext('2d');
+    window.DURATION = DURATION;
+    window.seek = (t, samples = 2, shutter = 1 / 360) => drawReel(ctx, t, { samples, shutter });
+    window.renderAudio = async () => {
+      const bytes = toWav(await renderSoundtrack());
+      let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    };
+    Promise.all([document.fonts.load('700 250px Outfit'), document.fonts.load('400 60px Outfit'), document.fonts.load('500 58px Outfit')])
+      .then(() => { window.seek(0); window.reelReady = true; });
+  </script>
+</body>
+</html>
