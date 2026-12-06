@@ -1,5 +1,5 @@
 // Behaviour shared by every page: smooth scroll, text reveals, counters,
-// nav, cursor, sound wiring, lazy 3D scenes and the footer clock.
+// nav, cursor, sound wiring, lazy 3D scenes.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
@@ -130,7 +130,7 @@ $$('[data-type]').forEach((el) => {
 /* ---------------- nav ---------------- */
 const nav = $('#nav');
 let lastY = 0;
-const paperSections = $$('.paper');
+const paperSections = $$('.legacy .light, .legacy .note, .legacy .final');
 const navState = (scroll) => {
   nav.classList.toggle('is-hidden', scroll > lastY && scroll > 300);
   lastY = scroll;
@@ -149,6 +149,7 @@ if (finePointer && !reduced) {
     pos.x += (tgt.x - pos.x) * 0.25; pos.y += (tgt.y - pos.y) * 0.25;
     cur.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
   });
+  addEventListener('pointerdown', () => cur.classList.add('is-down')); addEventListener('pointerup', () => cur.classList.remove('is-down'));
   document.addEventListener('pointerover', (e) => cur.classList.toggle('is-hover', !!e.target.closest('a, button, [data-sfx], label')));
 }
 
@@ -197,22 +198,3 @@ gsap.ticker.add((time) => {
 });
 
 export const webglOK = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
-
-export async function buildFooter() {
-  if (!webglOK) return;
-  const { FooterMark } = await import('../world/FooterMark.js');
-  scenes.footer = new FooterMark($('#footer3d'));
-  watch($('.footer'), 'footer');
-}
-
-/* ---------------- newsletter + clock ---------------- */
-$('#newsForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  // TODO: connect to your newsletter provider.
-  const btn = $('button', e.currentTarget);
-  btn.textContent = '✓';
-  e.currentTarget.reset();
-});
-const clock = $('#clock');
-const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }); };
-tick(); setInterval(tick, 20000);

@@ -1,0 +1,132 @@
+/* Section 01, "Where we play", as a place in the kingdom: a great hall of dressed stone, nine
+   gothic niches (one per discipline, each with a sigil) and a royal decree on parchment. */
+.legacy .realm {
+  --gold: linear-gradient(180deg, #fff3c4 0%, #e8cd7e 28%, #b58b3a 56%, #f2dc98 82%, #c9a24e 100%);
+  --gold-1: #e0c27a; --gold-2: rgba(224, 194, 122, .34); --cream: #efe6d0;
+  padding: clamp(90px, 11vw, 160px) 0 clamp(90px, 11vw, 150px);
+  background-color: #070d09;
+  background-image:
+    radial-gradient(70% 34% at 50% 0%, rgba(255, 170, 70, .07), transparent 70%),
+    radial-gradient(120% 60% at 50% 100%, rgba(0, 0, 0, .55), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.2'%3E%3Cpath d='M0 .6H300M0 70.6H300M50 0V70M200 0V70M125 70V140M275 70V140'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, #08110c, #0b130e 45%, #070c09);
+  overflow: hidden;
+}
+.legacy .realm .wrap { position: relative; z-index: 1; }
+.legacy .realm__fog { position: absolute; left: 0; right: 0; top: 0; height: 240px; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, #031503, rgba(3, 21, 3, .6) 40%, transparent), radial-gradient(40% 80% at 25% 0%, rgba(200, 214, 224, .1), transparent 70%), radial-gradient(40% 80% at 78% 0%, rgba(200, 214, 224, .08), transparent 70%); }
+
+/* header: shield, title, rule, lede, medallions */
+.legacy .realm__head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.legacy .realm .num { position: relative; top: 0; font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(34px, 3.6vw, 52px); letter-spacing: .04em; color: var(--gold-1); margin: 0 0 1.2rem; align-self: center; }
+.legacy .realm__kicker { font-family: 'Cinzel', serif; font-weight: 600; font-size: .7rem; letter-spacing: .42em; text-transform: uppercase; color: rgba(224, 194, 122, .75); }
+.legacy .realm h2 { margin-top: .9rem; font-family: 'Cinzel', serif; font-weight: 600; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(2rem, 4.8vw, 4.4rem); line-height: 1.05;
+  background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(20, 12, 2, .9)) drop-shadow(0 8px 18px rgba(0, 0, 0, .6)); }
+.legacy .realm__rule { display: flex; align-items: center; gap: 14px; margin: 1.6rem 0 1.3rem; width: min(360px, 70vw); }
+.legacy .realm__rule i { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-1)); }
+.legacy .realm__rule i:last-child { transform: scaleX(-1); }
+.legacy .realm__rule b { width: 9px; height: 9px; transform: rotate(45deg); background: var(--gold-1); box-shadow: 0 0 14px rgba(224, 194, 122, .55); }
+.legacy .realm__lede { max-width: 46ch; margin: 0; font-family: var(--f-serif, 'Instrument Serif', serif); font-style: italic; font-size: clamp(1.15rem, 1.7vw, 1.5rem); line-height: 1.4; color: var(--cream); }
+.legacy .realm .kpis { display: flex; justify-content: center; gap: clamp(18px, 3vw, 40px); margin-top: 2.2rem; }
+.legacy .realm .kpis div { position: relative; width: 92px; height: 92px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 50% 30%, rgba(60, 50, 24, .55), rgba(10, 12, 9, .9)); box-shadow: inset 0 0 0 1px var(--gold-2), inset 0 0 0 6px rgba(0, 0, 0, .55), inset 0 0 0 7px var(--gold-2), 0 12px 26px rgba(0, 0, 0, .5); }
+.legacy .realm .kpis strong { font-family: 'Cinzel', serif; font-weight: 600; font-size: 1.7rem; line-height: 1; color: var(--gold-1); }
+.legacy .realm .kpis span { margin-top: 5px; font-family: 'Cinzel', serif; font-size: .52rem; letter-spacing: .26em; text-transform: uppercase; color: rgba(239, 230, 208, .65); }
+
+/* the twelve halls: torn royal flags hanging from iron rods */
+.legacy .realm .stages { margin-top: clamp(60px, 7vw, 100px); border: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(26px, 3vw, 46px) clamp(16px, 2vw, 30px); align-items: start; }
+.legacy .realm .stage.hall.flag { position: relative; display: block; grid-template-columns: none; gap: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center;
+  transform-origin: 50% 0; transition: opacity 1s var(--ease), transform .6s var(--ease); filter: drop-shadow(0 26px 22px rgba(0, 0, 0, .55)); }
+.legacy .realm .stage.hall.flag.reveal { transform: translateY(40px); }
+.legacy .realm .stage.hall.flag.reveal.in { transform: none; animation: flag-sway 7s ease-in-out infinite alternate; }
+.legacy .realm .stage.hall.flag:nth-child(2n).reveal.in { animation-duration: 8.5s; animation-delay: -2s; }
+.legacy .realm .stage.hall.flag:nth-child(3n).reveal.in { animation-duration: 6.2s; animation-delay: -4s; }
+.legacy .realm .stage.hall.flag:hover { animation-play-state: paused; transform: translateY(-4px) !important; }
+@keyframes flag-sway { from { transform: rotate(-.55deg); } to { transform: rotate(.6deg); } }
+.legacy .flag__rod { position: relative; display: block; height: 12px; margin: 0 -9px; border-radius: 6px; z-index: 3;
+  background: linear-gradient(180deg, #8a8f95, #3b3f43 45%, #1d1f21); box-shadow: 0 3px 6px rgba(0, 0, 0, .5); }
+.legacy .flag__rod::before, .legacy .flag__rod::after { content: ""; position: absolute; top: -3px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d8b86a, #7d5f22 70%); box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.legacy .flag__rod::before { left: -6px; } .legacy .flag__rod::after { right: -6px; }
+.legacy .flag__cloth { position: relative; margin: -2px 6px 0; padding: 1.6rem clamp(.9rem, 1.2vw, 1.3rem) 4.4rem; color: var(--cream); overflow: hidden;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .34), rgba(0, 0, 0, 0) 14%, rgba(255, 255, 255, .05) 30%, rgba(0, 0, 0, .22) 48%, rgba(255, 255, 255, .04) 66%, rgba(0, 0, 0, .26) 86%, rgba(0, 0, 0, .4)), linear-gradient(180deg, rgba(0, 0, 0, .35), transparent 22%, transparent 70%, rgba(0, 0, 0, .35)), var(--cloth);
+  box-shadow: inset 0 0 0 1px rgba(224, 194, 122, .26); }
+.legacy .flag__cloth::before { content: ""; position: absolute; left: 7px; right: 7px; top: 7px; height: 1px; background: linear-gradient(90deg, transparent, rgba(224, 194, 122, .8), transparent); }
+.legacy .flag__cloth::after { content: ""; position: absolute; left: 10px; right: 10px; top: 12px; bottom: 56px; border: 1px solid rgba(224, 194, 122, .15); pointer-events: none; }
+.legacy .flag--green { --cloth: #0f3a12; } .legacy .flag--wine { --cloth: #4a1312; } .legacy .flag--iron { --cloth: #20231f; }
+/* the torn, ragged bottom edge: four different rips */
+.legacy .flag--t0 .flag__cloth { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 34px), 91% calc(100% - 14px), 84% calc(100% - 38px), 74% calc(100% - 8px), 66% calc(100% - 28px), 55% calc(100% - 4px), 47% calc(100% - 30px), 36% calc(100% - 12px), 27% calc(100% - 36px), 15% calc(100% - 6px), 7% calc(100% - 26px), 0 calc(100% - 10px)); }
+.legacy .flag--t1 .flag__cloth { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), 92% calc(100% - 34px), 83% calc(100% - 6px), 70% calc(100% - 30px), 61% calc(100% - 10px), 50% calc(100% - 40px), 40% calc(100% - 14px), 30% calc(100% - 32px), 18% calc(100% - 4px), 8% calc(100% - 28px), 0 calc(100% - 16px)); }
+.legacy .flag--t2 .flag__cloth { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 94% calc(100% - 28px), 86% calc(100% - 12px), 76% calc(100% - 42px), 64% calc(100% - 16px), 52% calc(100% - 6px), 44% calc(100% - 34px), 33% calc(100% - 10px), 22% calc(100% - 30px), 12% calc(100% - 2px), 0 calc(100% - 24px)); }
+.legacy .flag--t3 .flag__cloth { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 90% calc(100% - 2px), 80% calc(100% - 26px), 71% calc(100% - 44px), 60% calc(100% - 14px), 48% calc(100% - 24px), 39% calc(100% - 4px), 28% calc(100% - 38px), 17% calc(100% - 12px), 6% calc(100% - 30px), 0 calc(100% - 6px)); }
+.legacy .hall__n { display: block; font-family: 'Cinzel', serif; font-size: .62rem; letter-spacing: .4em; color: rgba(224, 194, 122, .75); padding-left: .4em; margin-top: .2rem; }
+.legacy .hall__sigil { display: block; width: 58px; height: 58px; margin: .7rem auto .3rem; padding: 13px; border-radius: 50%; color: var(--gold-1); box-shadow: inset 0 0 0 1px rgba(224, 194, 122, .4); background: radial-gradient(circle, rgba(255, 190, 90, .16), transparent 70%); filter: drop-shadow(0 0 7px rgba(224, 170, 80, .45)); }
+.legacy .hall__ep { margin: .5rem 0 0; font-family: 'Cinzel', serif; font-weight: 600; font-size: .55rem; letter-spacing: .26em; text-transform: uppercase; color: rgba(224, 194, 122, .8); }
+.legacy .realm .stage.hall h3 { margin: .6rem 0 .75rem; font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(.98rem, 1.2vw, 1.14rem); letter-spacing: .04em; line-height: 1.25; color: #f6eed8; }
+.legacy .realm .stage.hall .hall__p { margin: 0 auto; font-size: .78rem; line-height: 1.62; color: rgba(239, 230, 208, .74); }
+.legacy .realm .stage.hall .chips { justify-content: center; margin-top: .9rem; gap: 5px; }
+.legacy .realm .stage.hall .chips span { font-family: 'Cinzel', serif; font-size: .5rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; border: 1px solid rgba(224, 194, 122, .34); border-radius: 2px; padding: 4px 7px; color: rgba(224, 194, 122, .9); background: rgba(0, 0, 0, .28); }
+.legacy .realm .stage.hall:hover h3 { color: #fff0bf; }
+.legacy .realm .stage.hall:hover .hall__sigil { color: #fff0bf; filter: drop-shadow(0 0 12px rgba(255, 190, 90, .8)); }
+.legacy .realm .stage.hall.flag:nth-child(4n + 2) { margin-top: 26px; } .legacy .realm .stage.hall.flag:nth-child(4n + 4) { margin-top: 14px; }
+
+/* the royal decree */
+.legacy .decree { position: relative; max-width: 740px; margin: clamp(80px, 9vw, 130px) auto 0; padding: clamp(2.2rem, 4vw, 3.4rem) clamp(1.6rem, 4vw, 3.6rem) clamp(2.6rem, 4vw, 3.6rem); text-align: center; color: #34250f;
+  background: radial-gradient(90% 60% at 50% 40%, rgba(255, 248, 224, .55), transparent 70%), linear-gradient(180deg, #e8dcbc, #d6c598 52%, #e4d4aa);
+  box-shadow: 0 34px 70px rgba(0, 0, 0, .6), inset 0 0 60px rgba(120, 80, 20, .28); border-radius: 3px; }
+.legacy .decree::before, .legacy .decree::after { content: ""; position: absolute; left: -16px; right: -16px; height: 28px; border-radius: 14px;
+  background: linear-gradient(180deg, #6a4a20, #cfa75a 38%, #8d6630 70%, #5a3d18); box-shadow: 0 8px 14px rgba(0, 0, 0, .45); }
+.legacy .decree::before { top: -14px; }
+.legacy .decree::after { bottom: -14px; }
+.legacy .decree p { margin: 0; font-family: var(--f-serif, 'Instrument Serif', serif); font-style: italic; font-size: clamp(1.2rem, 2vw, 1.6rem); line-height: 1.5; color: #3a2a14; opacity: .34; transition: opacity .7s; }
+.legacy .decree p.on { opacity: 1; }
+.legacy .decree p + p { margin-top: .5rem; }
+.legacy .decree .decree__top { opacity: 1; margin: 0 0 1.4rem; font-family: 'Cinzel', serif; font-style: normal; font-weight: 700; font-size: .68rem; letter-spacing: .5em; text-transform: uppercase; color: #6a4a20; padding-left: .5em; }
+.legacy .decree h4 { margin: 1.8rem 0 0; font-family: 'Cinzel', serif; font-weight: 700; font-size: clamp(1.2rem, 2.2vw, 1.8rem); letter-spacing: .05em; line-height: 1.3; color: #5b1a14; }
+.legacy .decree__seal { position: absolute; right: clamp(1.4rem, 4vw, 3rem); bottom: -2rem; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; color: rgba(255, 214, 190, .9); z-index: 2;
+  background: radial-gradient(circle at 35% 30%, #c8403a, #8a1a15 60%, #5f0f0c); box-shadow: 0 8px 16px rgba(0, 0, 0, .5), inset 0 0 0 3px rgba(0, 0, 0, .18), inset 0 0 0 4px rgba(255, 190, 170, .18); }
+.legacy .decree__seal svg { width: 30px; height: 36px; }
+
+@media (max-width: 1200px) { .legacy .realm .stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .legacy .realm .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); } .legacy .realm .stage.hall.flag:nth-child(n) { margin-top: 0; } .legacy .realm .stage.hall.flag:nth-child(2n) { margin-top: 22px; } }
+@media (max-width: 560px) {
+  .legacy .realm .stages { grid-template-columns: 1fr; max-width: 360px; margin-inline: auto; }
+  .legacy .realm .stage.hall.flag:nth-child(n) { margin-top: 0; }
+  .legacy .realm .kpis div { width: 78px; height: 78px; }
+}
+.legacy .realm .reveal { opacity: 0; }
+.legacy .realm .reveal.in { opacity: 1; }
+
+/* ---- a calmer, more professional pass: even flags, quiet type, less glow ---- */
+.legacy .realm { padding: clamp(80px, 9vw, 130px) 0 clamp(80px, 9vw, 120px); }
+.legacy .realm h2 { font-size: clamp(1.8rem, 3.6vw, 3.2rem); letter-spacing: .12em; background: none; color: #ecdfb8; -webkit-text-fill-color: #ecdfb8; filter: none; }
+.legacy .realm__kicker { font-size: .66rem; letter-spacing: .38em; color: rgba(224, 194, 122, .7); }
+.legacy .realm__rule { margin: 1.3rem 0 1.1rem; }
+.legacy .realm__rule b { box-shadow: none; }
+.legacy .realm__lede { font-family: Inter, sans-serif; font-style: normal; font-size: clamp(.98rem, 1.25vw, 1.1rem); line-height: 1.6; color: rgba(239, 230, 208, .72); max-width: 52ch; }
+.legacy .realm .kpis { gap: 0; margin-top: 1.8rem; }
+.legacy .realm .kpis div { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; padding: 0 clamp(1.4rem, 3vw, 2.6rem); }
+.legacy .realm .kpis div + div { border-left: 1px solid rgba(224, 194, 122, .25); }
+.legacy .realm .kpis strong { font-size: 1.9rem; }
+.legacy .realm .kpis span { font-family: Inter, sans-serif; font-size: .62rem; letter-spacing: .2em; }
+
+.legacy .realm .stages { margin-top: clamp(48px, 6vw, 80px); align-items: stretch; gap: clamp(22px, 2.4vw, 34px) clamp(14px, 1.6vw, 24px); }
+.legacy .realm .stage.hall.flag { display: flex; flex-direction: column; filter: drop-shadow(0 18px 16px rgba(0, 0, 0, .45)); }
+.legacy .realm .stage.hall.flag:nth-child(n) { margin-top: 0; }
+.legacy .realm .stage.hall.flag.reveal.in { animation: none; }
+.legacy .realm .stage.hall.flag:hover { transform: translateY(-3px) !important; }
+.legacy .flag__cloth { flex: 1; padding: 1.5rem clamp(.9rem, 1.2vw, 1.25rem) 3.6rem; text-align: left; }
+.legacy .flag__cloth::after { display: none; }
+.legacy .hall__n { font-size: .6rem; letter-spacing: .32em; text-align: left; padding: 0; margin: 0; color: rgba(224, 194, 122, .7); }
+.legacy .hall__sigil { width: 40px; height: 40px; padding: 0; margin: 1rem 0 .8rem; border-radius: 0; box-shadow: none; background: none; filter: none; color: rgba(224, 194, 122, .85); }
+.legacy .hall__ep { font-size: .54rem; letter-spacing: .22em; margin: 0; color: rgba(224, 194, 122, .7); }
+.legacy .realm .stage.hall h3 { margin: .45rem 0 .6rem; font-size: clamp(.98rem, 1.15vw, 1.1rem); letter-spacing: .03em; color: #f4ecd6; }
+.legacy .realm .stage.hall .hall__p { margin: 0; font-family: Inter, sans-serif; font-size: .8rem; line-height: 1.65; color: rgba(239, 230, 208, .72); }
+.legacy .realm .stage.hall .chips { justify-content: flex-start; margin-top: .9rem; gap: 5px; }
+.legacy .realm .stage.hall .chips span { font-family: Inter, sans-serif; font-weight: 500; font-size: .64rem; letter-spacing: .02em; text-transform: none; border-radius: 3px; padding: 3px 8px; color: rgba(239, 230, 208, .8); border-color: rgba(224, 194, 122, .28); background: rgba(0, 0, 0, .22); }
+.legacy .realm .stage.hall:hover .hall__sigil { filter: none; color: #f4e3a8; }
+.legacy .decree { max-width: 680px; }
+.legacy .decree p { font-size: clamp(1.1rem, 1.7vw, 1.35rem); }
+.legacy .decree__seal { width: 56px; height: 56px; }
+@media (max-width: 900px) { .legacy .realm .stage.hall.flag:nth-child(n) { margin-top: 0; } }
+.legacy .flag__rod { flex: none; }

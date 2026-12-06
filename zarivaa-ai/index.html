@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=Caveat:wght@500;700&family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <script>try{if(sessionStorage.getItem('zrv-wipe'))document.documentElement.classList.add('is-arriving')}catch(e){}</script>
   <style>html.is-arriving body{opacity:0}</style>
 </head>
@@ -27,9 +27,6 @@
   <div class="grain" aria-hidden="true"></div>
   <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
 
-  <div class="grain" aria-hidden="true"></div>
-  <div class="cursor" id="cursor" aria-hidden="true"><span></span></div>
-
   <main id="top">
     <!-- ============ HERO / WORLD ============ -->
     <section class="hero" id="hero">
@@ -38,362 +35,491 @@
       <div class="world__labels" id="worldLabels"></div>
       <div class="hero__content">
         <div class="hero__head">
-        <p class="eyebrow mono"><span class="dot"></span>Founder Personal Branding Studio <span class="eyebrow__more"><span class="sep">/</span> Strategy · Content · Platforms · AI · Commerce</span></p>
-        <h1 class="hero__title" data-split>We build <em>founder</em><br/>personal brands.</h1>
+        <p class="eyebrow mono">Founder Personal Branding Studio <span class="eyebrow__more"><span class="sep">/</span> Strategy · Content · Platforms · AI · Commerce</span></p>
+        <h1 class="hero__title" data-split aria-label="We build founder personal brands."><span class="t-small">We build</span><br/><span class="t-big">founder</span><br/><span class="t-mid">personal brands.</span></h1>
         </div>
         <div class="hero__aside">
         <p class="hero__sub" data-reveal>For founders, experts, and brands ready to amplify their signal, build credibility, and claim authority.</p>
         <div class="hero__ctas" data-reveal>
-          <a href="/roadmap/" class="btn btn--lime" data-sfx="hover">Get your free roadmap</a>
-          <a href="#reel" class="btn btn--ghost" data-sfx="hover">Watch the reel ↓</a>
+          <a href="#roadmap" class="btn btn--lime" data-sfx="hover">Get your free roadmap</a>
+          <a href="#filmXp" class="btn btn--ghost" data-sfx="hover">Watch the reel ↓</a>
         </div>
         </div>
       </div>
-      <button class="index-btn" id="indexOpen" aria-expanded="false" aria-controls="indexPanel" aria-label="Open the index of all 12 places" data-sfx="hover">
-        <span class="index-btn__ico" aria-hidden="true"><i></i><i></i><i></i></span>
-      </button>
-      <p class="hero__hint mono" id="dragHint"><span class="hint-ring"></span>drag to explore · every light is a place · scroll to fly in</p>
+      <p class="hero__hint mono" id="dragHint"><span class="hint-ring"></span>scroll to open the gate · cross the courtyard · meet the king</p>
       </div>
     </section>
 
-    <!-- ============ REEL ============ -->
-    <section class="reel dark" id="reel">
-      <div class="reel__sticky">
-        <p class="reel__label mono">This is</p>
-        <div class="reel__frame" id="reelFrame">
-          <canvas id="reelCanvas"></canvas>
-          <button class="reel__play" id="reelPlay" data-sfx="hover"><span class="reel__play-icon">▶</span> Watch the reel</button>
+    <!-- ============ THE ORIGINAL SITE (src/legacy) ============ -->
+    <div class="legacy" id="legacy">
+<!-- INTRO: central positioning -->
+<section class="intro">
+  <div class="wrap">
+    <p class="reveal">We turn founders’ stories into content that <b>reaches the right people, builds trust and creates business opportunities.</b> We then teach you or your team how to create, distribute and measure it.</p>
+    <div class="stats reveal">
+      <div class="stat"><strong>12</strong><span>Weeks to a working system</span></div>
+      <div class="stat"><strong>12</strong><span>Ways we play</span></div>
+      <div class="stat"><strong>1</strong><span>System that lasts</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="mq1"></div></div>
+
+<!-- FILM -->
+<section class="xp" id="filmXp" aria-label="This is Zarivaa — watch the reel">
+  <div class="xp-pin">
+    <div class="xp-bg" id="xpBg"><img src="/legacy/video/sand.webp" alt=""></div>
+    <div class="xp-media" id="film" role="button" tabindex="0" aria-label="Play or pause the Zarivaa reel">
+      <video id="filmVid" muted loop playsinline preload="metadata" poster="/legacy/video/sand.webp"><source src="/legacy/video/sand.mp4" type="video/mp4"></video>
+      <div class="xp-shade" id="xpShade"></div>
+      <span class="play" id="xpPlay"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
+    </div>
+    <div class="xp-txt">
+      <h2 id="xpL">This is</h2>
+      <h2 id="xpR">Zarivaa</h2>
+      <div class="xp-sub"><span id="xpSL">Watch the reel</span><span id="xpSR">Scroll to expand</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 WHERE WE PLAY: the twelve halls of the realm -->
+<section class="chap realm" id="play">
+  <div class="realm__fog" aria-hidden="true"></div>
+  <div class="wrap">
+    <header class="realm__head">
+      <div class="num">01</div>
+      <p class="realm__kicker reveal">Chapter I &nbsp;·&nbsp; The Realm</p>
+      <h2 class="reveal">Where we play</h2>
+      <div class="realm__rule reveal" aria-hidden="true"><i></i><b></b><i></i></div>
+      <p class="realm__lede reveal">Twelve halls, ruled by one council, serving one crown: you and your business.</p>
+      <div class="kpis reveal"><div><strong>12</strong><span>Halls</span></div><div><strong>1</strong><span>Council</span></div><div><strong>1</strong><span>Crown</span></div></div>
+    </header>
+    <div class="stages realm__halls">
+      <article class="stage hall flag flag--green flag--t0 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">I</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 L34 9 V20 C34 29 28 34 20 37 C12 34 6 29 6 20 V9 Z"/><path d="M20 11 V30 M12 18 H28"/></svg>
+          <p class="hall__ep">Hall of the Strategist</p>
+          <h3>Brand Strategy &amp; Infrastructure</h3>
+          <p class="hall__p">Positioning, messaging, and digital foundations that define your edge and platform your growth.</p>
+          <div class="chips"><span>Positioning</span><span>Messaging</span><span>Digital foundations</span></div>
         </div>
-        <p class="reel__title">Zarivaa</p>
-        <p class="reel__scroll mono">Scroll to expand</p>
-      </div>
-    </section>
-
-    <!-- SECTIONS:START (filled by scripts/pages.mjs from src/pages/*.html — don't edit here) -->
-    <!-- INTRO + STATS -->
-    <section class="intro dark" id="about">
-      <div class="wrap intro__grid">
-        <p class="intro__lede" data-split-lines>We turn founders’ stories into content that reaches the right people, builds trust and creates business opportunities. We then teach you or your team how to create, distribute and measure it.</p>
-        <ul class="stats">
-          <li><b data-count="12">0</b><span>Weeks to a working system</span></li>
-          <li><b data-count="9">0</b><span>Ways we play</span></li>
-          <li><b data-count="1">0</b><span>System that lasts</span></li>
-        </ul>
-      </div>
-      <div class="marquee marquee--lime" aria-hidden="true">
-        <div class="marquee__track">
-          <span>Founders</span><span>Identity</span><span>Authority</span><span>Audience</span><span>Content</span><span>AI systems</span><span>Commerce</span>
+      </article>
+      <article class="stage hall flag flag--wine flag--t1 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">II</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6 C20 8 12 16 10 30 L9 35 L14 31 C26 30 32 20 32 6 Z"/><path d="M10 30 C16 24 22 18 28 12"/></svg>
+          <p class="hall__ep">The Painted Hall</p>
+          <h3>Creative Direction &amp; Content Production</h3>
+          <p class="hall__p">Signature formats and social-first storytelling designed to drive belief and move audiences.</p>
+          <div class="chips"><span>Signature formats</span><span>Social-first storytelling</span></div>
         </div>
-      </div>
-    </section>
+      </article>
+      <article class="stage hall flag flag--iron flag--t2 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">III</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 36 V5"/><path d="M10 6 H31 L26 13 L31 20 H10"/><circle cx="10" cy="4.5" r="1.8"/></svg>
+          <p class="hall__ep">Hall of Heralds</p>
+          <h3>Social &amp; Platform Management</h3>
+          <p class="hall__p">Channel growth, content calendars, and community management. Your brand, everywhere it matters.</p>
+          <div class="chips"><span>Channel growth</span><span>Content calendars</span><span>Community management</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--green flag--t3 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">IV</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8 L30 30 M32 8 L10 30"/><path d="M6 30 L11 25 M34 30 L29 25 M26 34 L30 30 M14 34 L10 30"/></svg>
+          <p class="hall__ep">The War Room</p>
+          <h3>Campaign Creative &amp; Amplification</h3>
+          <p class="hall__p">Brand moments that matter. Multi-channel campaigns and launches engineered for reach, results, and real impact.</p>
+          <div class="chips"><span>Multi-channel campaigns</span><span>Launches</span><span>Reach &amp; results</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--wine flag--t0 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">V</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 8 H29 V30 C29 33 26 34 24 33 H12 C9 33 9 29 12 29 H17"/><path d="M11 8 C8 8 8 13 11 13 H29"/><path d="M16 17 H25 M16 22 H25"/></svg>
+          <p class="hall__ep">The Scriptorium</p>
+          <h3>Content Ecosystems &amp; Email</h3>
+          <p class="hall__p">Newsletters, gated resources, and exclusive activations that build loyalty, spark action, and keep your brand top-of-mind.</p>
+          <div class="chips"><span>Newsletters</span><span>Gated resources</span><span>Exclusive activations</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--iron flag--t1 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">VI</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 29 L6 13 L14 20 L20 8 L26 20 L34 13 L33 29 Z"/><path d="M7 33 H33"/><circle cx="20" cy="7" r="1.6"/></svg>
+          <p class="hall__ep">Hall of Alliances</p>
+          <h3>Influencer &amp; Partnership Management</h3>
+          <p class="hall__p">From creator collabs to brand alliances, we get your story in the right hands and the right rooms.</p>
+          <div class="chips"><span>Creator collabs</span><span>Brand alliances</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--green flag--t2 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">VII</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="9"/><circle cx="20" cy="20" r="3.5"/><circle cx="20" cy="6.5" r="2.4"/><circle cx="20" cy="33.5" r="2.4"/><circle cx="6.5" cy="20" r="2.4"/><circle cx="33.5" cy="20" r="2.4"/></svg>
+          <p class="hall__ep">The Council Chamber</p>
+          <h3>Consulting &amp; Workshops</h3>
+          <p class="hall__p">Strategy and skills sessions for teams and founders. Install the system for your next shift.</p>
+          <div class="chips"><span>Strategy sessions</span><span>Skills sessions</span><span>Teams &amp; founders</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--wine flag--t3 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">VIII</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5 H24 M17 5 V15 L8 31 C7 34 9 36 12 36 H28 C31 36 33 34 32 31 L23 15 V5"/><path d="M12 28 H28"/><circle cx="19" cy="31" r="1.2"/></svg>
+          <p class="hall__ep">The Alchemist's Tower</p>
+          <h3>Next-Generation Business Systems</h3>
+          <p class="hall__p">We help businesses move beyond manual operations. By putting next-generation AI and intelligent systems to work, we give founders the freedom to focus on decisions, innovation, and growth.</p>
+          <div class="chips"><span>AI systems</span><span>Intelligent automation</span><span>Beyond manual operations</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--iron flag--t0 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">IX</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="14"/><circle cx="20" cy="20" r="9.5"/><path d="M20 12 V28 M16 16 C16 13 24 13 24 17 C24 21 16 19 16 23 C16 27 24 27 24 24"/></svg>
+          <p class="hall__ep">The Market Gate</p>
+          <h3>Commerce Strategy &amp; Expansion</h3>
+          <p class="hall__p">We help brands expand their digital presence and strengthen their distribution across leading marketplaces, from product catalogues and listings to marketplace management and growth strategies.</p>
+          <div class="chips"><span>Product catalogues</span><span>Listings</span><span>Marketplace management</span><span>Growth strategies</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--green flag--t1 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">X</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 C10 11 30 11 36 20 C30 29 10 29 4 20 Z"/><circle cx="20" cy="20" r="5"/><circle cx="20" cy="20" r="1.6"/><path d="M20 5 V9 M9 8 L11 11 M31 8 L29 11"/></svg>
+          <p class="hall__ep">The Oracle's Chamber</p>
+          <h3>AI Consulting</h3>
+          <p class="hall__p">Honest guidance on where AI belongs in your brand and business: audits, roadmaps and the first pilots that prove it works.</p>
+          <div class="chips"><span>AI audits</span><span>Roadmaps</span><span>Pilot programmes</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--wine flag--t2 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">XI</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="6"/><path d="M20 4 V9 M20 31 V36 M4 20 H9 M31 20 H36 M9 9 L12.5 12.5 M27.5 27.5 L31 31 M31 9 L27.5 12.5 M12.5 27.5 L9 31"/><circle cx="20" cy="20" r="11"/></svg>
+          <p class="hall__ep">The Forge of Engines</p>
+          <h3>AI Systems</h3>
+          <p class="hall__p">Custom AI workflows, agents and automations built into the way you already work, so content and operations run on rails.</p>
+          <div class="chips"><span>Custom agents</span><span>Workflow automation</span><span>Integrations</span></div>
+        </div>
+      </article>
+      <article class="stage hall flag flag--iron flag--t3 reveal">
+        <span class="flag__rod" aria-hidden="true"></span>
+        <div class="flag__cloth">
+          <span class="hall__n" aria-hidden="true">XII</span>
+          <svg class="hall__sigil" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 36 V14 H13 V10 H17 V14 H23 V10 H27 V14 H30 V36 Z"/><path d="M17 36 V27 C17 22 23 22 23 27 V36"/><path d="M20 10 V4 L26 6 L20 8"/></svg>
+          <p class="hall__ep">The Watchtower</p>
+          <h3>AI Governance</h3>
+          <p class="hall__p">Clear policies, guardrails and review so your team uses AI with trust: brand voice, data safety and accountable decisions.</p>
+          <div class="chips"><span>Policies</span><span>Brand-safe guardrails</span><span>Risk &amp; review</span></div>
+        </div>
+      </article>
+    </div>
+    <div class="decree" id="rules">
+      <span class="decree__seal" aria-hidden="true"><svg viewBox="206 0 184 224"><path d="M272.8 73.2 C270.1 74.3 262.1 77.5 257 79.7 C251.9 82 246.4 83.7 242.1 86.6 C237.8 89.4 233.7 92.5 231.3 96.9 C229 101.3 228.4 107.4 228 113 C227.6 118.7 227.8 125.1 228.9 130.7 C230 136.2 231.5 142.1 234.5 146.3 C237.5 150.4 242.1 153.9 246.9 155.7 C251.8 157.4 258.1 157.4 263.4 157 C268.7 156.6 274.7 155.5 278.8 153.2 C282.8 150.8 285.5 147.1 287.6 142.8 C289.7 138.5 290 132.7 291.1 127.4 C292.3 122 293 116.1 294.6 110.7 C296.1 105.2 298 99.8 300.3 94.7 C302.6 89.5 305.1 84.2 308.2 79.6 C311.4 75 315.1 70.1 319.4 67.1 C323.7 64.1 329.5 61.7 334.1 61.9 C338.6 62 344 64.4 346.8 67.8 C349.6 71.2 350.9 77.2 350.8 82.2 C350.7 87.2 348.6 92.9 346.2 97.9 C343.8 102.9 340.1 107.7 336.3 112.1 C332.6 116.5 328.2 120.7 323.7 124.3 C319.2 127.9 314 130.6 309.2 133.4 C304.5 136.2 298.6 137.5 295.1 140.9 C291.6 144.3 289.3 148.9 288.3 153.8 C287.3 158.8 287.9 165.2 289 170.6 C290.1 176 291.9 181.8 294.9 186.3 C297.8 190.8 302.1 194.9 306.6 197.6 C311.2 200.3 317.2 201.9 322.3 202.3 C327.5 202.7 333.4 201.5 337.5 200 C341.6 198.6 345.4 194.6 347 193.5" fill="none" stroke="currentColor" stroke-width="26" stroke-linecap="round"/><circle cx="365.2" cy="24" r="17.2" fill="currentColor"/></svg></span>
+      <p class="decree__top">By royal decree</p>
+      <p>In 12 weeks, you’ll know what to say.</p>
+      <p>Who you need to say it to.</p>
+      <p>And how to turn that attention into opportunities.</p>
+      <h4>With a system that works long after we’re gone.</h4>
+    </div>
+  </div>
+</section>
 
-    <!-- 12 WEEKS STATEMENT -->
-    <section class="promise dark">
-      <div class="wrap">
-        <p class="promise__line" data-split>In 12 weeks, you’ll know <em>what to say.</em></p>
-        <p class="promise__line" data-split>Who you need to <em>say it to.</em></p>
-        <p class="promise__line" data-split>And how to turn that attention into <em>opportunities.</em></p>
-        <p class="promise__line promise__line--small" data-split>With a system that works long after we’re gone.</p>
-      </div>
-    </section>
+<!-- REELS -->
+<section class="reels" id="work">
+  <div class="wrap head">
+    <div>
+      <span class="eyebrow lime">Creative direction</span>
+      <h2 style="margin-top:12px">Signature formats</h2>
+      <p>Social-first storytelling designed to drive belief and move audiences.</p>
+    </div>
+    <div class="dots" id="dots"></div>
+  </div>
+  <div class="strip" id="strip">
+    <div class="clip"><div class="m"><video muted loop playsinline preload="none" data-poster="/legacy/video/hero.webp" data-auto><source src="/legacy/video/hero.mp4" type="video/mp4"></video></div><div class="meta"><span>Brand film</span><span>Cinematic</span></div></div>
+    <div class="clip tall"><div class="m"><video muted loop playsinline preload="none" data-poster="/legacy/video/reel-search.webp" data-auto><source src="/legacy/video/reel-search.mp4" type="video/mp4"></video></div><div class="meta"><span>Social reel</span><span>9:16</span></div></div>
+    <div class="clip"><div class="m"><video muted loop playsinline preload="none" data-poster="/legacy/video/ocean.webp" data-auto><source src="/legacy/video/ocean.mp4" type="video/mp4"></video></div><div class="meta"><span>Campaign creative</span><span>Amplification</span></div></div>
+    <div class="clip"><div class="m"><img src="/legacy/img/p11.webp" alt="Painted horse mural with a real horse in front" loading="lazy" decoding="async"></div><div class="meta"><span>Creative direction</span><span>Art</span></div></div>
+    <div class="clip"><div class="m"><video muted loop playsinline preload="none" data-poster="/legacy/video/pier.webp" data-auto><source src="/legacy/video/pier.mp4" type="video/mp4"></video></div><div class="meta"><span>Founder story</span><span>Personal brand</span></div></div>
+    <div class="clip"><div class="m"><img src="/legacy/img/p1.webp" alt="Typewriter with the word Newspaper" loading="lazy" decoding="async"></div><div class="meta"><span>Storytelling</span><span>Copy</span></div></div>
+    <div class="clip"><div class="m"><video muted loop playsinline preload="none" data-poster="/legacy/video/bridge.webp" data-auto><source src="/legacy/video/bridge.mp4" type="video/mp4"></video></div><div class="meta"><span>Launch film</span><span>Campaign</span></div></div>
+  </div>
+</section>
 
-    <!-- 01 WHERE WE PLAY -->
-    <section class="play paper" id="play">
-      <div class="wrap">
-        <header class="section-head">
-          <span class="section-num">01</span>
-          <h2 data-split>Where we play</h2>
-          <p class="section-sub" data-reveal>Nine disciplines, run by one team as one system around you and your business.</p>
-          <ul class="mini-stats mono" data-reveal><li><b>9</b> Disciplines</li><li><b>1</b> Team</li><li><b>1</b> System</li></ul>
-          <svg class="scribble scribble--circle" viewBox="0 0 220 90" aria-hidden="true"><path d="M20 50 C20 15 190 5 205 40 C215 70 60 85 25 65 C10 55 30 30 70 22"/></svg>
-          <span class="hand hand--play">one team, one system ↘</span>
-        </header>
-        <ol class="disciplines" id="disciplines">
-          <li class="disc" data-reveal data-disc="0"><span class="disc__n mono">01</span><h3>Brand Strategy &amp; Infrastructure</h3><p>Positioning, messaging, and digital foundations that define your edge and platform your growth.</p><ul class="tags"><li>Positioning</li><li>Messaging</li><li>Digital foundations</li></ul></li>
-          <li class="disc" data-reveal data-disc="1"><span class="disc__n mono">02</span><h3>Creative Direction &amp; Content Production</h3><p>Signature formats and social-first storytelling designed to drive belief and move audiences.</p><ul class="tags"><li>Signature formats</li><li>Social-first storytelling</li></ul></li>
-          <li class="disc" data-reveal data-disc="2"><span class="disc__n mono">03</span><h3>Social &amp; Platform Management</h3><p>Channel growth, content calendars, and community management. Your brand, everywhere it matters.</p><ul class="tags"><li>Channel growth</li><li>Content calendars</li><li>Community management</li></ul></li>
-          <li class="disc" data-reveal data-disc="3"><span class="disc__n mono">04</span><h3>Campaign Creative &amp; Amplification</h3><p>Brand moments that matter. Multi-channel campaigns and launches engineered for reach, results, and real impact.</p><ul class="tags"><li>Multi-channel campaigns</li><li>Launches</li><li>Reach &amp; results</li></ul></li>
-          <li class="disc" data-reveal data-disc="4"><span class="disc__n mono">05</span><h3>Content Ecosystems &amp; Email</h3><p>Newsletters, gated resources, and exclusive activations that build loyalty, spark action, and keep your brand top-of-mind.</p><ul class="tags"><li>Newsletters</li><li>Gated resources</li><li>Exclusive activations</li></ul></li>
-          <li class="disc" data-reveal data-disc="5"><span class="disc__n mono">06</span><h3>Influencer &amp; Partnership Management</h3><p>From creator collabs to brand alliances, we get your story in the right hands and the right rooms.</p><ul class="tags"><li>Creator collabs</li><li>Brand alliances</li></ul></li>
-          <li class="disc" data-reveal data-disc="6"><span class="disc__n mono">07</span><h3>Consulting &amp; Workshops</h3><p>Strategy and skills sessions for teams and founders. Install the system for your next shift.</p><ul class="tags"><li>Strategy sessions</li><li>Skills sessions</li><li>Teams &amp; founders</li></ul></li>
-          <li class="disc disc--wide" data-reveal data-disc="7"><span class="disc__n mono">08</span><h3>Next-Generation Business Systems</h3><p>We help businesses move beyond manual operations. By putting next-generation AI and intelligent systems to work, we give founders the freedom to focus on decisions, innovation, and growth.</p><ul class="tags"><li>AI systems</li><li>Intelligent automation</li><li>Beyond manual operations</li></ul></li>
-          <li class="disc disc--wide" data-reveal data-disc="8"><span class="disc__n mono">09</span><h3>Commerce Strategy &amp; Expansion</h3><p>We help brands expand their digital presence and strengthen their distribution across leading marketplaces. From product catalogues and listings to marketplace management and growth strategies, we help brands expand their reach, strengthen distribution, and capture new markets.</p><ul class="tags"><li>Product catalogues</li><li>Listings</li><li>Marketplace management</li><li>Growth strategies</li></ul></li>
-        </ol>
-      </div>
-    </section>
+<!-- STATEMENT -->
+<section class="statement">
+  <div class="wrap">
+    <h2 id="stmt">Your reputation<br>doesn't match the business<span class="lime">you're building.</span></h2>
+  </div>
+</section>
 
-    <!-- CREATIVE DIRECTION -->
-    <section class="formats dark" id="formats">
-      <div class="wrap">
-        <header class="section-head section-head--row">
-          <div>
-            <p class="eyebrow mono">Creative direction</p>
-            <h2 data-split>Signature formats</h2>
+<!-- 02 FOUNDER PERSONAL BRANDING -->
+<section class="chap" id="branding">
+  <div class="wrap grid">
+    <div class="num">02</div>
+    <div>
+      <span class="eyebrow lime" style="display:block;margin-bottom:16px">Founder personal branding</span>
+      <h2 class="reveal">You’ve spent years building your business.<br><span class="sage">But how many people know who you are?</span></h2>
+      <div class="lines">
+        <div class="line"><i></i><p>You’ve got the experience,<span>the expertise and probably a few opinions worth sharing.</span></p></div>
+        <div class="line"><i></i><p>But outside your immediate network,<span>how many people actually know who you are?</span></p></div>
+        <div class="line"><i></i><p>And how many opportunities<span>are you missing because of it?</span></p></div>
+        <div class="line"><i></i><p>The problem isn’t that you’ve got nothing worth saying.<span>It’s that the people who need to hear it have no idea you exist.</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 OUR PHILOSOPHY -->
+<section class="chap light" id="audience">
+  <img class="deco" src="/legacy/img/icon.png" alt="" aria-hidden="true">
+  <div class="wrap grid">
+    <div class="num">03</div>
+    <div>
+      <span class="eyebrow" style="display:block;margin-bottom:16px;color:#4f8a00">Our philosophy</span>
+      <h2 class="reveal">It's never about creating a brand.<br>It's about creating an audience.</h2>
+      <p class="reveal">An audience who'll know you for who you are. An audience that will be part of your legacy, and that can create even a seven-figure business for you, along with a life worth living with your identity as a founder.</p>
+      <div class="stack" id="stack">
+        <div>Identity</div><div>Audience</div><div>Authority</div><div>Legacy</div><div>Business</div><div>Life</div>
+      </div>
+      <div class="after-stack">
+        <p>So why do we have to limit ourselves as founders? Once we've reached the right people through Zarivaa, we can transform your personal identity, as well as your dream identity, into figures and personal satisfaction.</p>
+        <a class="btn dark" href="#roadmap">Get your free roadmap</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 ONE LIFE -->
+<section class="chap philo" id="one-life">
+  <div class="bg"></div>
+  <div class="wrap grid">
+    <div class="num">04</div>
+    <div>
+      <blockquote class="reveal">“That's just ironic and hurtful. <span>So let's solve this problem.”</span></blockquote>
+      <div class="body reveal">
+        <p>Imagine having just one life as a human, and you made it to become an entrepreneur after investing years of hard work, resources, and everything you've got into building your business and creating value for this market.</p>
+        <p>But still, people don't even know the person behind it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 FREE ROADMAP -->
+<section class="chap light" id="roadmap">
+  <div class="wrap grid">
+    <div class="num">05</div>
+    <div>
+      <span class="rm-free reveal"><b>Free</b>Founder Brand Roadmap</span>
+      <h2 class="reveal">Your founder brand roadmap.</h2>
+      <p class="reveal">A free roadmap for founders to understand their personal brand and identify opportunities to build their identity, authority and audience.</p>
+      <div class="rm-steps reveal">
+        <div><small>01</small><h4>Understand</h4><p>Your personal brand, as it stands today.</p></div>
+        <div><small>02</small><h4>Identify</h4><p>The opportunities you are missing.</p></div>
+        <div><small>03</small><h4>Build</h4><p>Your identity, authority and audience.</p></div>
+      </div>
+      <a class="btn dark reveal" href="#apply" style="margin-top:40px">Get your free roadmap →</a>
+    </div>
+  </div>
+</section>
+
+<!-- VISION: Kamesh Malhotra -->
+<section class="note" id="vision">
+  <div class="wrap">
+    <article class="paper">
+      <span class="tape l" aria-hidden="true"></span><span class="tape r" aria-hidden="true"></span>
+      <div class="stamp" aria-hidden="true">
+        <svg viewBox="0 0 120 120"><defs><path id="stampC" d="M60,60 m-45,0 a45,45 0 1,1 90,0 a45,45 0 1,1 -90,0"/></defs>
+          <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="1.6"/>
+          <circle cx="60" cy="60" r="34" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 3"/>
+          <text font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="currentColor"><textPath href="#stampC" textLength="276" lengthAdjust="spacing">ZARIVAA AI • MY VISION • KAMESH MALHOTRA • </textPath></text>
+        </svg>
+        <img src="/legacy/img/icon.png" alt="">
+      </div>
+
+      <span class="eyebrow note-kick">Kamesh Malhotra</span>
+      <h2 class="note-h hand reveal">My vision behind <span class="ul">Zarivaa AI<svg class="draw" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 60 6, 130 3, 190 9 S 272 16, 296 6" fill="none" stroke="#79D900" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path pathLength="1" d="M36 21 C 110 15, 200 16, 276 13" fill="none" stroke="#79D900" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></h2>
+
+      <div class="note-row reveal">
+        <p>I never wanted to build just another agency. I wanted to change how founders and businesses present themselves to the world. <span class="mark">Founders deserve recognition, not just their businesses.</span></p>
+        <span class="aside hand"><svg class="draw" viewBox="0 0 60 26" aria-hidden="true"><path pathLength="1" d="M56 8 C 40 2, 18 6, 6 20 M6 20 L 5 9 M6 20 L 17 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>the whole point</span>
+      </div>
+      <p class="reveal dim">Personal branding isn't about fame; it's about building an audience that understands who you are and why your work matters. AI, technology, creativity and intelligent systems can free founders to focus on innovation, leadership and growth.</p>
+      <p class="reveal dim">Zarivaa aims to bring identity, strategy, creativity, technology and business expansion together. Founders should not have to choose between building a successful business and building an identity of their own. <span class="circ">They deserve both.<svg class="draw" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M112 7 C 44 2, 5 22, 9 44 C 13 68, 82 79, 142 72 C 191 66, 199 40, 186 24 C 171 7, 122 2, 72 9" fill="none" stroke="#002400" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></span></p>
+      <div class="note-row reveal">
+        <p>We're not here just to build brands. We're here to help the people behind them become impossible to overlook.</p>
+        <span class="aside hand"><svg class="draw" viewBox="0 0 60 26" aria-hidden="true"><path pathLength="1" d="M56 8 C 40 2, 18 6, 6 20 M6 20 L 5 9 M6 20 L 17 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>that's the promise</span>
+      </div>
+
+      <div class="sig reveal">
+        <span class="sig-name hand">— Kamesh Malhotra</span>
+        <svg class="draw" viewBox="0 0 200 26" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20 C 36 6, 66 28, 98 14 S 160 3, 196 16" fill="none" stroke="#79D900" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <small>Zarivaa AI</small>
+      </div>
+      <br>
+      <a class="ps hand reveal" href="#apply">p.s. let's talk — the form is at the end ↓</a>
+    </article>
+  </div>
+</section>
+
+<!-- 06 GLOBAL BRAND CASE STUDIES -->
+<section class="chap" id="cases">
+  <div class="wrap grid">
+    <div class="offer-side">
+      <div class="num">06</div>
+      <figure class="globe" id="globe"><canvas role="img" aria-label="Rotating dotted globe"></canvas><figcaption>Drag to rotate</figcaption></figure>
+    </div>
+    <div>
+      <span class="eyebrow lime" style="display:block;margin-bottom:16px">Global brand case studies</span>
+      <h2 class="reveal">Let's understand how the world's biggest brands <span class="sage">became so big.</span></h2>
+      <p class="reveal">Behind every iconic brand is a series of decisions, strategies and ideas that changed the way people see it. Let's break them down and understand what founders can learn from them.</p>
+      <div class="offer-grid reveal">
+        <div><small>Case study 01</small><p><b>Apple</b>Identity, experience and ecosystem.</p></div>
+        <div><small>Case study 02</small><p><b>Nike</b>Emotional connection and storytelling.</p></div>
+        <div><small>Case study 03</small><p><b>Coca-Cola</b>Cultural relevance and brand recognition.</p></div>
+        <div><small>Case study 04</small><p><b>Airbnb</b>Belonging and brand positioning.</p></div>
+      </div>
+      <p class="reveal cases-note">Each case study will explore:</p>
+      <div class="offer-list reveal">
+        <div><small>01</small><span>The brand journey</span></div>
+        <div><small>02</small><span>Key decisions</span></div>
+        <div><small>03</small><span>Marketing</span></div>
+        <div><small>04</small><span>Positioning</span></div>
+        <div><small>05</small><span>Storytelling</span></div>
+        <div><small>06</small><span>Lessons for founders</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 OUR OWN BRAND AS A CASE STUDY -->
+<section class="chap" id="ours" style="padding-top:0">
+  <div class="wrap grid">
+    <div class="num">07</div>
+    <div>
+      <h2 class="reveal">Zarivaa — our own brand<br><span class="sage">as a case study.</span></h2>
+      <p class="reveal">Before we help other founders build their identity, we believe in applying the same philosophy to ourselves. Zarivaa is not just a company offering personal branding, strategy, creativity and technology. It is also a brand we are building from the ground up — with a vision, a story, a voice and an identity of its own.</p>
+      <span class="eyebrow" style="display:flex;align-items:center;gap:10px;margin-top:40px;color:var(--sage)"><i style="width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block"></i>Built in public</span>
+    </div>
+  </div>
+  <div class="wall" id="wall">
+    <div class="card" style="--r:-2deg"><div class="ph"><img src="/legacy/img/p13.webp" alt="" loading="lazy" decoding="async"><b>Identity</b><small>Chapter 01</small></div><h5>Building the Identity</h5><p>How we define Zarivaa's positioning, voice, values and visual identity.</p></div>
+    <div class="card" style="--r:1.5deg"><div class="ph"><img src="/legacy/img/p11.webp" alt="" loading="lazy" decoding="async"><b>Founder</b><small>Chapter 02</small></div><h5>Founder-Led Branding</h5><p>How we build the founder's personal identity alongside the company's brand.</p></div>
+    <div class="card" style="--r:-1deg"><div class="ph"><img src="/legacy/img/p1.webp" alt="" loading="lazy" decoding="async"><b>Story</b><small>Chapter 03</small></div><h5>Content &amp; Storytelling</h5><p>How we communicate our ideas, share our journey and create meaningful content.</p></div>
+    <div class="card" style="--r:2deg"><div class="ph"><img src="/legacy/img/p2.webp" alt="" loading="lazy" decoding="async"><b>Trust</b><small>Chapter 04</small></div><h5>Audience &amp; Authority</h5><p>How we reach the right people, build trust and establish credibility.</p></div>
+    <div class="card" style="--r:-1.5deg"><div class="ph"><img src="/legacy/img/p6.webp" alt="" loading="lazy" decoding="async"><b>Execution</b><small>Chapter 05</small></div><h5>Strategy &amp; Execution</h5><p>The decisions, experiments and campaigns behind our growth.</p></div>
+    <div class="card" style="--r:1deg"><div class="ph"><img src="/legacy/img/p8.webp" alt="" loading="lazy" decoding="async"><b>Systems</b><small>Chapter 06</small></div><h5>AI &amp; Business Systems</h5><p>How we use intelligent tools and automation to improve the way we work.</p></div>
+    <div class="card" style="--r:-2deg"><div class="ph"><img src="/legacy/img/p12.webp" alt="" loading="lazy" decoding="async"><b>Lessons</b><small>Chapter 07</small></div><h5>Growth &amp; Lessons</h5><p>What works, what doesn't, what we learn and how we evolve.</p></div>
+    <div class="card you" style="--r:1.5deg"><div class="ph"><span class="ring"><img src="/legacy/img/icon.png" alt=""></span></div><h5>Your brand next</h5><p>Built with the same playbook.</p></div>
+  </div>
+  <div class="wrap">
+    <div class="yours reveal">
+      <div><h3>Practise what we preach</h3><small>Built in public</small><a href="#apply">Build yours →</a></div>
+      <p>We don't want to simply tell founders what works. We want to demonstrate it through our own journey. Zarivaa will be our own case study — built in public, shaped by experience and improved through every decision we make.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DOCUMENTED OPENLY (light) -->
+<section class="chap light" id="journey">
+  <div class="wrap">
+    <span class="eyebrow" style="color:#4f8a00">Our own case study</span>
+    <h2 class="reveal" style="margin-top:14px">Documented openly.</h2>
+    <p class="reveal">We want to document that journey openly: the decisions we make, the strategies we test, the content we create, the audience we build and the systems we put in place.</p>
+    <div class="gallery">
+      <figure class="reveal"><img src="/legacy/img/p10.webp" alt="Sunlit orange colonnade" loading="lazy" style="object-position:center 60%"><figcaption><span>Decisions</span><span>Made</span></figcaption></figure>
+      <figure class="reveal"><img src="/legacy/img/p4.webp" alt="Person reading a newspaper in a green café" loading="lazy" decoding="async"><figcaption><span>Strategies</span><span>Tested</span></figcaption></figure>
+      <figure class="reveal"><img src="/legacy/img/p9.webp" alt="Business newspaper held in hand" loading="lazy" decoding="async"><figcaption><span>Content</span><span>Created</span></figcaption></figure>
+      <figure class="reveal"><img src="/legacy/img/p5.webp" alt="Glasses resting on an open newspaper" loading="lazy" decoding="async"><figcaption><span>Audience</span><span>Built</span></figcaption></figure>
+      <figure class="reveal"><img src="/legacy/img/p7.webp" alt="Reading the business section" loading="lazy" decoding="async"><figcaption><span>Systems</span><span>In place</span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="marquee small rev" aria-hidden="true"><div class="track" id="mq2"></div></div>
+
+<!-- 08 FOUNDER STORIES -->
+<section class="chap" id="stories">
+  <div class="wrap grid">
+    <div class="num">08</div>
+    <div>
+      <span class="eyebrow lime" style="display:block;margin-bottom:16px">Founder stories</span>
+      <h2 class="reveal">Founders who took<br><span class="sage">their one life seriously.</span></h2>
+      <p class="reveal">A space for founders who took their ambitions seriously, built businesses, created value and chose to make their mark. We'll share genuine founder stories, their journeys, challenges, achievements, experiences and testimonials.</p>
+      <div class="slots reveal">
+        <div><small>Story 01</small><span>Journeys</span></div>
+        <div><small>Story 02</small><span>Challenges</span></div>
+        <div><small>Story 03</small><span>Achievements</span></div>
+        <div class="you"><small>Next story</small><span>Yours</span></div>
+      </div>
+      <div class="yours reveal">
+        <div><h3>You're on this list</h3><small>Next founder story</small><a href="#apply">Start your story →</a></div>
+        <p>We believe you'll be in this list too, so that you can take the best out of your life and business.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="final" id="apply">
+  <canvas id="lpf" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="eyebrow">Contact</span>
+    <h2 class="reveal">Become<br>impossible<br>to overlook.</h2>
+    <div id="appIntro">
+      <h3>Let's talk.</h3>
+      <button class="btn dark app-open" id="appOpen" type="button">Start the conversation</button>
+    </div>
+    <div class="app" id="app" hidden>
+      <div class="app-card" role="form" aria-label="Zarivaa application">
+        <div class="app-top"><span class="eyebrow">Application</span><span class="app-count"><b id="appN">01</b> / <span id="appT">08</span></span></div>
+        <div class="app-body" id="appBody" aria-live="polite"></div>
+        <div class="app-upcoming" id="appUp" aria-hidden="true"></div>
+        <div class="app-foot" id="appFoot">
+          <button type="button" class="app-back" id="appBack">Close application</button>
+          <div class="app-right">
+            <button type="button" class="app-skip" id="appSkip" hidden>Skip</button>
+            <button type="button" class="btn app-go" id="appGo">Next →</button>
           </div>
-          <p class="section-sub" data-reveal>Social-first storytelling designed to drive belief and move audiences.</p>
-        </header>
-        <div class="format-grid">
-          <article class="format" data-reveal data-sfx="hover"><div class="format__art art-film"><i></i><i></i><i></i><b></b></div><h3>Brand film</h3><span class="mono">Cinematic</span></article>
-          <article class="format" data-reveal data-sfx="hover"><div class="format__art art-reel"><div class="phone"><i></i><i></i><i></i><i></i></div></div><h3>Social reel</h3><span class="mono">9:16</span></article>
-          <article class="format" data-reveal data-sfx="hover"><div class="format__art art-campaign"><i></i><i></i><i></i><b></b></div><h3>Campaign creative</h3><span class="mono">Amplification</span></article>
-          <article class="format" data-reveal data-sfx="hover"><div class="format__art art-direction"><i></i><i></i><i></i><i></i></div><h3>Creative direction</h3><span class="mono">Art</span></article>
-          <article class="format" data-reveal data-sfx="hover"><div class="format__art art-founder"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="48" cy="34" r="14"/><path d="M22 90 C22 62 74 62 74 90"/><path class="bubble" d="M78 14 h32 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-18 l-8 8 v-8 h-6 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6z"/></svg></div><h3>Founder story</h3><span class="mono">Personal brand</span></article>
-          <article class="format" data-reveal data-sfx="hover"><div class="format__art art-story"><p class="type mono" data-type="Once, a founder decided to be seen."></p></div><h3>Storytelling</h3><span class="mono">Copy</span></article>
-          <article class="format format--wide" data-reveal data-sfx="hover"><div class="format__art art-launch"><i></i><b></b></div><h3>Launch film</h3><span class="mono">Campaign</span></article>
         </div>
       </div>
-    </section>
-
-    <!-- REPUTATION -->
-    <section class="reputation paper">
-      <div class="wrap">
-        <p class="reputation__text" data-scrub-words>Your reputation doesn't match the business you're building.</p>
-        <span class="hand hand--rep">let's fix that ↓</span>
-      </div>
-    </section>
-
-    <!-- 02 FOUNDER PERSONAL BRANDING -->
-    <section class="founder paper" id="branding">
-      <div class="wrap founder__grid">
-        <header class="section-head">
-          <span class="section-num">02</span>
-          <p class="eyebrow mono">Founder personal branding</p>
-          <h2 data-split>You’ve spent years building your business. <em>But how many people know who you are?</em></h2>
-        </header>
-        <div class="founder__body">
-          <p data-reveal>You’ve got the experience, the expertise and probably a few opinions worth sharing.</p>
-          <p data-reveal>But outside your immediate network, how many people actually know who you are?</p>
-          <p data-reveal class="founder__q">And how many opportunities are you missing because of it?</p>
-          <div class="note-card" data-reveal>
-            <p>The problem isn’t that you’ve got nothing worth saying. <mark>It’s that the people who need to hear it have no idea you exist.</mark></p>
-            <span class="hand hand--note">← this.</span>
-          </div>
-        </div>
-        <div class="founder__art" aria-hidden="true">
-          <svg viewBox="0 0 400 320" class="network">
-            <g class="network__lines"></g>
-            <g class="network__nodes"></g>
-          </svg>
-          <span class="hand hand--net">your network today</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 03 PHILOSOPHY (TOON TOWER) -->
-    <section class="philosophy paper" id="audience">
-      <div class="philosophy__pin">
-        <div class="philosophy__copy wrap">
-          <span class="section-num">03</span>
-          <p class="eyebrow mono">Our philosophy</p>
-          <h2 class="philosophy__title">It's never about creating a <s>brand.</s><br/>It's about creating an <em>audience.</em></h2>
-        </div>
-        <div class="tower" id="tower" aria-label="Illustrated 3D tower building up from Identity to Life as you scroll"></div>
-        <div class="tower__labels" id="towerLabels"></div>
-      </div>
-      <div class="wrap philosophy__after">
-        <p data-reveal class="lead">An audience who'll know you for who you are. An audience that will be part of your legacy, and that can create even a seven-figure business for you, along with a life worth living with your identity as a founder.</p>
-        <p data-reveal>So why do we have to limit ourselves as founders? Once we've reached the right people through Zarivaa, we can transform your personal identity, as well as your dream identity, into figures and personal satisfaction.</p>
-        <a href="/roadmap/" class="btn btn--ink" data-reveal data-sfx="hover">Get your free roadmap</a>
-      </div>
-    </section>
-
-    <!-- 04 QUOTE -->
-    <section class="quote dark" id="quote">
-      <div class="wrap">
-        <span class="section-num section-num--light">04</span>
-        <blockquote>
-          <p class="quote__text" data-split>“That's just ironic and hurtful. <em>So let's solve this problem.”</em></p>
-        </blockquote>
-        <div class="quote__body">
-          <p data-reveal>Imagine having just one life as a human, and you made it to become an entrepreneur after investing years of hard work, resources, and everything you've got into building your business and creating value for this market.</p>
-          <p data-reveal class="quote__punch">But still, people don't even know the person behind it.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 05 ROADMAP -->
-    <section class="roadmap paper" id="roadmap">
-      <div class="wrap">
-        <header class="section-head">
-          <span class="section-num">05</span>
-          <p class="eyebrow mono"><span class="badge">Free</span> Founder Brand Roadmap</p>
-          <h2 data-split>Your founder brand <em>roadmap.</em></h2>
-          <p class="section-sub" data-reveal>A free roadmap for founders to understand their personal brand and identify opportunities to build their identity, authority and audience.</p>
-        </header>
-        <ol class="steps">
-          <li class="step sheet" data-reveal><span class="step__n">01</span><h3>Understand</h3><p>Your personal brand, as it stands today.</p><svg class="step__ico" viewBox="0 0 60 60"><circle cx="26" cy="26" r="16"/><path d="M38 38 L52 52"/></svg></li>
-          <li class="step sheet sheet--lime" data-reveal><span class="step__n">02</span><h3>Identify</h3><p>The opportunities you are missing.</p><svg class="step__ico" viewBox="0 0 60 60"><circle cx="30" cy="30" r="22"/><circle cx="30" cy="30" r="12"/><circle cx="30" cy="30" r="3"/></svg></li>
-          <li class="step sheet sheet--ink" data-reveal><span class="step__n">03</span><h3>Build</h3><p>Your identity, authority and audience.</p><svg class="step__ico" viewBox="0 0 60 60"><path d="M10 50 H50 M16 50 V34 H28 V50 M28 50 V22 H40 V50 M40 50 V10"/></svg></li>
-        </ol>
-        <div class="roadmap__cta"><a href="/contact/" class="btn btn--orange" data-sfx="hover">Get your free roadmap →</a><span class="hand hand--road">takes 2 minutes</span></div>
-      </div>
-    </section>
-
-    <!-- VISION LETTER -->
-    <section class="vision paper" id="vision">
-      <div class="marquee marquee--ink" aria-hidden="true">
-        <div class="marquee__track"><span>Zarivaa AI</span><span>My vision</span><span>Kamesh Malhotra</span><span>Zarivaa AI</span><span>My vision</span><span>Kamesh Malhotra</span></div>
-      </div>
-      <div class="wrap">
-        <article class="letter" data-reveal>
-          <header class="letter__head">
-            <div class="letter__avatar" aria-hidden="true"><span>KM</span></div>
-            <div><h2>Kamesh Malhotra</h2><p class="mono">My vision behind Zarivaa AI</p></div>
-          </header>
-          <p class="letter__big">I never wanted to build just another agency. I wanted to change how founders and businesses present themselves to the world. <mark>Founders deserve recognition, not just their businesses.</mark></p>
-          <span class="hand hand--point">the whole point</span>
-          <p>Personal branding isn't about fame; it's about building an audience that understands who you are and why your work matters. AI, technology, creativity and intelligent systems can free founders to focus on innovation, leadership and growth.</p>
-          <p>Zarivaa aims to bring identity, strategy, creativity, technology and business expansion together. Founders should not have to choose between building a successful business and building an identity of their own. They deserve both.</p>
-          <p class="letter__promise">We're not here just to build brands. We're here to help the people behind them become impossible to overlook.</p>
-          <span class="hand hand--promise">that's the promise</span>
-          <footer class="letter__sign">
-            <svg class="signature" viewBox="0 0 320 90" aria-hidden="true"><path d="M14 62 C30 20 40 18 36 60 C34 74 50 30 64 34 C74 38 52 64 70 62 C88 60 96 30 104 40 C110 48 98 66 112 62 C126 58 132 36 144 40 C154 44 140 66 156 64 C176 62 186 26 196 32 C204 38 190 70 208 66 C228 62 236 40 250 44 C262 48 250 70 266 66 C282 62 296 46 308 50"/></svg>
-            <p>— Kamesh Malhotra<br/><span class="mono">Zarivaa AI</span></p>
-          </footer>
-          <a href="/contact/" class="hand hand--ps" data-sfx="hover">p.s. let's talk — the form is one portal away →</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- 06 CASE STUDIES -->
-    <section class="cases dark" id="cases">
-      <div class="wrap">
-        <header class="section-head">
-          <span class="section-num section-num--light">06</span>
-          <p class="eyebrow mono">Global brand case studies</p>
-          <h2 data-split>Let's understand how the world's biggest brands <em>became so big.</em></h2>
-          <p class="section-sub" data-reveal>Behind every iconic brand is a series of decisions, strategies and ideas that changed the way people see it. Let's break them down and understand what founders can learn from them.</p>
-        </header>
-      </div>
-      <div class="ring-stage" id="ringStage">
-        <p class="ring-hint mono">↔ Drag to rotate</p>
-        <div class="ring" id="ring">
-          <article class="ring__card" style="--hue:#79d900"><span class="mono">Case study 01</span><h3>Apple</h3><p>Identity, experience and ecosystem.</p></article>
-          <article class="ring__card" style="--hue:#ff9100"><span class="mono">Case study 02</span><h3>Nike</h3><p>Emotional connection and storytelling.</p></article>
-          <article class="ring__card" style="--hue:#e0503a"><span class="mono">Case study 03</span><h3>Coca-Cola</h3><p>Cultural relevance and brand recognition.</p></article>
-          <article class="ring__card" style="--hue:#f2f1eb"><span class="mono">Case study 04</span><h3>Airbnb</h3><p>Belonging and brand positioning.</p></article>
-          <article class="ring__card ring__card--ghost"><span class="mono">Coming next</span><h3>More</h3><p>New breakdowns every month.</p></article>
-          <article class="ring__card ring__card--ghost"><span class="mono">Case study 00</span><h3>Zarivaa</h3><p>Our own brand, built in public.</p></article>
-        </div>
-      </div>
-      <div class="wrap">
-        <div class="explore">
-          <p class="mono">Each case study will explore:</p>
-          <ol class="explore__list">
-            <li><b>01</b>The brand journey</li><li><b>02</b>Key decisions</li><li><b>03</b>Marketing</li><li><b>04</b>Positioning</li><li><b>05</b>Storytelling</li><li><b>06</b>Lessons for founders</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- 07 OWN CASE STUDY -->
-    <section class="own paper" id="own">
-      <div class="wrap">
-        <header class="section-head">
-          <span class="section-num">07</span>
-          <h2 data-split>Zarivaa — our own brand <em>as a case study.</em></h2>
-          <p class="section-sub" data-reveal>Before we help other founders build their identity, we believe in applying the same philosophy to ourselves. Zarivaa is not just a company offering personal branding, strategy, creativity and technology. It is also a brand we are building from the ground up — with a vision, a story, a voice and an identity of its own.</p>
-        </header>
-        <p class="stamp mono" data-reveal>Built in public</p>
-        <ol class="chapters" id="chapters">
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Identity · Chapter 01</span><h3>Building the Identity</h3><p>How we define Zarivaa's positioning, voice, values and visual identity.</p></li>
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Founder · Chapter 02</span><h3>Founder-Led Branding</h3><p>How we build the founder's personal identity alongside the company's brand.</p></li>
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Story · Chapter 03</span><h3>Content &amp; Storytelling</h3><p>How we communicate our ideas, share our journey and create meaningful content.</p></li>
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Trust · Chapter 04</span><h3>Audience &amp; Authority</h3><p>How we reach the right people, build trust and establish credibility.</p></li>
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Execution · Chapter 05</span><h3>Strategy &amp; Execution</h3><p>The decisions, experiments and campaigns behind our growth.</p></li>
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Systems · Chapter 06</span><h3>AI &amp; Business Systems</h3><p>How we use intelligent tools and automation to improve the way we work.</p></li>
-          <li class="chapter" data-reveal><span class="chapter__tag mono">Lessons · Chapter 07</span><h3>Growth &amp; Lessons</h3><p>What works, what doesn't, what we learn and how we evolve.</p></li>
-          <li class="chapter chapter--next" data-reveal><span class="chapter__tag mono">Your brand next</span><h3>Built with the same playbook.</h3><a href="/contact/" class="btn btn--lime btn--sm" data-sfx="hover">Build yours →</a></li>
-        </ol>
-        <div class="own__docs">
-          <div data-reveal>
-            <p class="eyebrow mono">Practise what we preach</p>
-            <p>We don't want to simply tell founders what works. We want to demonstrate it through our own journey. Zarivaa will be our own case study — built in public, shaped by experience and improved through every decision we make.</p>
-          </div>
-          <div data-reveal>
-            <p class="eyebrow mono">Our own case study · Documented openly.</p>
-            <p>We want to document that journey openly: the decisions we make, the strategies we test, the content we create, the audience we build and the systems we put in place.</p>
-          </div>
-          <ul class="ledger mono" data-reveal>
-            <li><span>Decisions</span><span>Made</span></li><li><span>Strategies</span><span>Tested</span></li><li><span>Content</span><span>Created</span></li><li><span>Audience</span><span>Built</span></li><li><span>Systems</span><span>In place</span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="marquee marquee--lime" aria-hidden="true">
-        <div class="marquee__track"><span>Built in public</span><span>Identity</span><span>Strategy</span><span>Creativity</span><span>Technology</span><span>Expansion</span><span>Practise what we preach</span></div>
-      </div>
-    </section>
-
-    <!-- 08 FOUNDER STORIES -->
-    <section class="stories dark" id="stories">
-      <div class="wrap">
-        <header class="section-head">
-          <span class="section-num section-num--light">08</span>
-          <p class="eyebrow mono">Founder stories</p>
-          <h2 data-split>Founders who took their <em>one life seriously.</em></h2>
-          <p class="section-sub" data-reveal>A space for founders who took their ambitions seriously, built businesses, created value and chose to make their mark. We'll share genuine founder stories, their journeys, challenges, achievements, experiences and testimonials.</p>
-        </header>
-        <div class="story-grid">
-          <article class="story" data-reveal data-sfx="hover"><div class="story__art art-journey"><svg viewBox="0 0 200 120"><path d="M10 100 C50 100 50 40 90 50 C130 60 130 20 190 18"/><circle cx="190" cy="18" r="5"/></svg></div><span class="mono">Story 01</span><h3>Journeys</h3></article>
-          <article class="story" data-reveal data-sfx="hover"><div class="story__art art-challenge"><svg viewBox="0 0 200 120"><path d="M10 100 L50 60 L70 80 L110 30 L130 50 L160 20 L190 40"/></svg></div><span class="mono">Story 02</span><h3>Challenges</h3></article>
-          <article class="story" data-reveal data-sfx="hover"><div class="story__art art-achieve"><svg viewBox="0 0 200 120"><path d="M100 14 L112 46 L146 46 L118 66 L128 98 L100 78 L72 98 L82 66 L54 46 L88 46 Z"/></svg></div><span class="mono">Story 03</span><h3>Achievements</h3></article>
-          <article class="story story--yours" data-reveal data-sfx="hover"><div class="story__art"><span class="you">you</span></div><span class="mono">Next story</span><h3>Yours</h3><span class="hand hand--list">You're on this list</span></article>
-        </div>
-        <div class="stories__cta" data-reveal>
-          <p>We believe you'll be in this list too, so that you can take the best out of your life and business.</p>
-          <a href="/contact/" class="btn btn--lime" data-sfx="hover">Start your story →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section class="contact dark" id="apply">
-      <div class="wrap contact__grid">
-        <div>
-          <p class="eyebrow mono">Contact</p>
-          <h2 class="contact__title" data-split>Become <em>impossible</em> to overlook.</h2>
-          <p class="contact__lets">Let's talk.</p>
-          <p class="contact__sub">In 12 weeks, you’ll know what to say, who you need to say it to and how to turn that attention into opportunities — with a system that works long after we’re gone.</p>
-        </div>
-        <form class="form" id="applyForm" novalidate>
-          <p class="mono form__title">Start the conversation</p>
-          <label><span>Your name</span><input name="name" required autocomplete="name" /></label>
-          <label><span>Email</span><input name="email" type="email" required autocomplete="email" /></label>
-          <label><span>Company / what you're building</span><input name="company" autocomplete="organization" /></label>
-          <fieldset>
-            <legend>I'm interested in</legend>
-            <div class="chips">
-              <label><input type="checkbox" name="want" value="Free roadmap" checked /><span>Free roadmap</span></label>
-              <label><input type="checkbox" name="want" value="Founder brand" /><span>Founder brand</span></label>
-              <label><input type="checkbox" name="want" value="Content" /><span>Content</span></label>
-              <label><input type="checkbox" name="want" value="AI systems" /><span>AI systems</span></label>
-              <label><input type="checkbox" name="want" value="Commerce" /><span>Commerce</span></label>
-            </div>
-          </fieldset>
-          <label><span>Tell us your story (briefly)</span><textarea name="message" rows="3"></textarea></label>
-          <button class="btn btn--lime btn--block" type="submit" data-sfx="hover">Start a project →</button>
-          <p class="form__status mono" id="formStatus" role="status"></p>
-        </form>
-      </div>
-    </section>
-    <!-- SECTIONS:END -->
+    </div>
+    <p class="fine">In 12 weeks, you’ll know what to say, who you need to say it to and how to turn that attention into opportunities — with a system that works long after we’re gone.</p>
+  </div>
+</section>
+    </div>
   </main>
 
+  <div class="legacy legacy--foot">
+
+<div class="mcta" id="mcta"><a href="#apply">Start your project</a></div>
+  </div>
+
   <!-- ============ INDEX: every place in the world ============ -->
-  <aside class="index-panel" id="indexPanel" aria-label="Index of every place" aria-hidden="true">
+  <aside class="index-panel" data-lenis-prevent id="indexPanel" aria-label="Index of every place" aria-hidden="true">
     <div class="index-panel__head">
       <p class="mono">Index <span>· 12 places</span></p>
       <button class="index-panel__close mono" id="indexClose" data-sfx="hover">Close <span aria-hidden="true">✕</span></button>
     </div>
-    <ol class="index-panel__list" id="worldMap"></ol>
+    <ol class="index-panel__list" id="worldMap" data-lenis-prevent></ol>
     <p class="index-panel__foot mono">Hover to find it in the world · click to enter</p>
   </aside>
 
-  <!-- ============ REEL MODAL ============ -->
-  <div class="modal" id="reelModal" role="dialog" aria-modal="true" aria-label="Zarivaa reel" hidden>
-    <canvas id="reelModalCanvas"></canvas>
-    <button class="modal__close mono" id="reelClose" data-sfx="hover">close ✕</button>
-  </div>
 
   <script type="module" src="/src/home.js"></script>
 </body>

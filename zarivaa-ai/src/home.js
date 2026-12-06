@@ -1,25 +1,25 @@
-// Home: the entry gate, the 3D world (every page is a place in it) and the reel.
+// Home: the entry gate, the 3D world (every page is a place in it), then the original site's sections.
 import './styles.css';
-import { go } from './core/layout.js';
+import './core/layout.js';
 import {
   $, gsap, ScrollTrigger, lenis, sound, storage, session, heroWords, reduced,
-  scenes, watch, webglOK, buildFooter, setSoundUI, resumeSoundOnGesture,
+  scenes, watch, webglOK, setSoundUI, resumeSoundOnGesture,
 } from './core/common.js';
 import { LIGATURE_PATH, LIGATURE_STUB, LIGATURE_WIDTH, LOGO_PATHS, COLORS, DOT } from './brand/logo.js';
 import { PAGES, pageUrl } from './sections.js';
-import { createReel } from './ui/reel.js';
-import { initSections } from './features/sections.js';
-import { initSmokeVeil } from './fx/smokeVeil.js';
+import { initLegacy } from './legacy/legacy.js';
+import { buildFooter } from './footer/footer.js';
+import { initKingdomDecor } from './kingdom/decor.js';
+import { initShine } from './kingdom/shine.js';
 
 /* ---------------- travelling into a place ---------------- */
 const enterPlace = (i) => {
   const p = PAGES[i];
   if (!p) return;
   sound.activate(); sound.whoosh();
-  if (scenes.world && !reduced) scenes.world.dive(i, () => go(pageUrl(p)));
-  else go(pageUrl(p));
+  lenis.scrollTo(pageUrl(p), { duration: reduced ? 0 : 2.2, immediate: reduced });
 };
-const toReel = () => { sound.activate(); lenis.scrollTo('#reel', { duration: 2 }); };
+const toReel = () => { sound.activate(); lenis.scrollTo('#filmXp', { duration: 2 }); };
 
 /* ---------------- the index drawer (works without WebGL too) ---------------- */
 const indexBtn = $('#indexOpen'), indexPanel = $('#indexPanel');
@@ -65,33 +65,36 @@ const mapItems = PAGES.map((p, i) => {
 
 /* ---------------- the world ---------------- */
 async function buildWorld() {
-  const { World } = await import('./world/World.js');
+  const { Kingdom } = await import('./world/Kingdom.js');
   const layer = $('#worldLabels');
-  const labels = PAGES.map((p) => {
-    const d = document.createElement('div');
-    d.className = 'portal-label' + (p.orange ? ' is-orange' : '');
-    d.innerHTML = `<div class="portal-label__card"><p class="portal-label__top"><b>${p.n}</b><em class="portal-label__dist"></em></p><span class="portal-label__name">${p.name}</span><small>${p.sub}</small><span class="portal-label__go">Click to enter <i>→</i></span></div>`;
-    layer.appendChild(d);
-    return d;
-  });
   const reelLabel = document.createElement('div');
   reelLabel.className = 'portal-label is-orange is-landmark';
-  reelLabel.innerHTML = '<div class="portal-label__card"><p class="portal-label__top"><b>▶</b><em class="portal-label__dist"></em></p><span class="portal-label__name">This is Zarivaa</span><small>The monolith</small><span class="portal-label__go">Watch the reel <i>→</i></span></div>';
+  reelLabel.innerHTML = '<div class="portal-label__card"><p class="portal-label__top"><b>▶</b><em class="portal-label__dist"></em></p><span class="portal-label__name">This is Zarivaa</span><small>The keep of the kingdom</small><span class="portal-label__go">Watch the reel <i>→</i></span></div>';
   layer.appendChild(reelLabel);
 
-  scenes.world = new World($('#world'), {
-    labels,
+  scenes.world = new Kingdom($('#world'), {
     landmarkLabel: reelLabel,
     onPortalHover: (i) => {
       mapItems.forEach((a, k) => a.classList.toggle('is-active', k === i));
       if (i >= 0) sound.portal(i);
     },
     onPortalClick: enterPlace,
+    onCue: (n) => { if (n === 'keepDoors') sound.crackle(true); if (n === 'portcullis' || n === 'fanfare') sound.crackle(false); if (sound[n]) sound[n](); },
     onLandmarkClick: toReel,
+    // where the lights may sit: below the header, above the headline
+    safeArea: () => {
+      const r = $('#world').getBoundingClientRect();
+      const nav = $('#nav')?.getBoundingClientRect();
+      const tops = ['.hero__head', '.hero__aside'].map((s) => $(s)?.getBoundingClientRect().top).filter((v) => v > 0);
+      return {
+        top: nav ? (nav.bottom - r.top) / r.height : 0.1,
+        bottom: tops.length ? (Math.min(...tops) - r.top) / r.height : 0.72,
+      };
+    },
   });
   scenes.world.onDragStart = () => $('#dragHint').classList.add('is-gone');
   watch($('#hero'), 'world');
-  // scrolling through the pinned hero flies the camera in a little
+  // scrolling through the pinned hero crosses the bridge, opens the gate, crosses the courtyard and enters the throne room
   ScrollTrigger.create({
     trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: true,
     onUpdate: (st) => scenes.world.setZoom(st.progress),
@@ -155,11 +158,16 @@ function enter(withSound, quick = false) {
   const d = quick ? 0.3 : 0.9;
   if (heroWords.length) gsap.to(heroWords, { yPercent: 0, rotate: 0, duration: 1.4, ease: 'expo.out', stagger: 0.06, delay: d });
   gsap.fromTo('.nav', { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: 'expo.out', delay: d + 0.3, clearProps: 'transform' });
-  buildFooter();
-  if (!sectionsReady) { sectionsReady = true; initSections(); initSmokeVeil(); }
+  if (!sectionsReady) { sectionsReady = true; initLegacy(); buildFooter($('.legacy--foot')); initKingdomDecor(); watchSections(); }
   ScrollTrigger.refresh();
 }
 let sectionsReady = false;
+// a soft stone chime as each new place on the page comes into view
+function watchSections() {
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) sound.sectionIn(); }), { threshold: 0.35 });
+  document.querySelectorAll('#legacy section.chap, #legacy section.note, #legacy section.final, #legacy section.reels, #legacy section.statement').forEach((el) => io.observe(el));
+}
+initShine();
 $('#enterSound').addEventListener('click', () => enter(true));
 $('#enterSilent').addEventListener('click', () => enter(false));
 
@@ -172,43 +180,9 @@ lenis.on('scroll', ({ scroll }) => mapBtn.classList.toggle('is-on', scroll > $('
 if (!reduced) {
   gsap.to('.hero__content, #dragHint', {
     opacity: 0, y: -30, ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: '35% top', end: '75% top', scrub: true },
+    scrollTrigger: { trigger: '#hero', start: '4% top', end: '22% top', scrub: true },
   });
 }
 
 // coming back with the browser's back button restores the world
 addEventListener('pageshow', (e) => { if (e.persisted && scenes.world) scenes.world.resetDive(); });
-
-/* ---------------- reel ---------------- */
-const reel = createReel($('#reelCanvas'));
-const frame = $('#reelFrame');
-new IntersectionObserver(([e]) => (e.isIntersecting ? reel.play() : reel.pause())).observe(frame);
-if (!reduced) {
-  frame.style.aspectRatio = 'auto';
-  const startW = () => (innerWidth < 760 ? innerWidth * 0.78 : innerWidth * 0.34);
-  gsap.fromTo(frame,
-    { width: startW, height: () => startW() * 9 / 16, borderRadius: 18 },
-    { width: () => innerWidth, height: () => innerHeight, borderRadius: 0, ease: 'none',
-      scrollTrigger: { trigger: '#reel', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } });
-  gsap.to('.reel__label, .reel__scroll', { opacity: 0, scrollTrigger: { trigger: '#reel', start: 'top top', end: '30% top', scrub: true } });
-}
-const modal = $('#reelModal');
-let modalReel = null;
-const openModal = () => {
-  modal.hidden = false;
-  modalReel = modalReel || createReel($('#reelModalCanvas'), { full: true });
-  modalReel.restart(); modalReel.play();
-  sound.muffle(true); sound.whoosh();
-  lenis.stop();
-  $('#reelClose').focus();
-};
-const closeModal = () => {
-  modal.hidden = true;
-  modalReel && modalReel.pause();
-  sound.muffle(false);
-  lenis.start();
-  $('#reelPlay').focus();
-};
-$('#reelPlay').addEventListener('click', openModal);
-$('#reelClose').addEventListener('click', closeModal);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });

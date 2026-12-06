@@ -1,14 +1,15 @@
 // All sound is synthesized live with the Web Audio API: no audio files.
-// - an ambient pad (slow chord changes through a breathing low-pass filter)
+// - an ambient pad in a dark modal key with a low drone, like a hall in a northern keep
+// - kingdom effects: portcullis chains, great doors, distant horn, choir swell, fanfare, torch crackle
 // - UI blips tuned to the pad's scale, portal chimes, whooshes
 // - the music bus is "muffled" (filter closes, volume ducks) when a modal opens
 
-const SCALE = [0, 2, 4, 7, 9, 12, 14, 16, 19]; // major pentatonic, so every blip fits the pad
+const SCALE = [0, 3, 5, 7, 10, 12, 15, 17, 19]; // minor pentatonic, so every blip fits the pad
 const CHORDS = [
-  [45, 52, 57, 59, 64], // A  (add9 colour)
-  [41, 48, 53, 57, 64], // F
-  [43, 50, 55, 59, 62], // G
-  [40, 47, 52, 55, 59], // Em
+  [38, 45, 50, 53, 57], // Dm
+  [34, 41, 46, 50, 53], // Bb
+  [43, 50, 55, 58, 62], // Gm
+  [45, 52, 57, 60, 64], // Am
 ];
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -61,6 +62,7 @@ class SoundEngine {
 
     this.buildPad();
     this.buildWind();
+    this.buildDrone();
     this.chordIndex = 0;
     this.nextChord();
     this.chordTimer = setInterval(() => this.nextChord(), 9000);
@@ -110,6 +112,20 @@ class SoundEngine {
     src.start();
   }
 
+  /** a very low drone and a slow pulse, the weight under everything */
+  buildDrone() {
+    const ctx = this.ctx;
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 36.7;
+    const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 73.4;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 150;
+    const g = ctx.createGain(); g.gain.value = 0.07;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11;
+    const amt = ctx.createGain(); amt.gain.value = 0.03;
+    lfo.connect(amt).connect(g.gain); lfo.start();
+    o.connect(lp); o2.connect(lp); lp.connect(g).connect(this.musicFilter);
+    o.start(); o2.start();
+  }
+
   nextChord() {
     const now = this.ctx.currentTime;
     const chord = CHORDS[this.chordIndex++ % CHORDS.length];
@@ -156,17 +172,21 @@ class SoundEngine {
   hover() {
     if (!this.ok()) return;
     const now = performance.now();
-    if (now - this.lastHover < 45) return;
+    if (now - this.lastHover < 60) return;
     this.lastHover = now;
     const n = SCALE[(Math.random() * 5) | 0];
-    this.tone(mtof(this.root + n), { type: 'sine', decay: 0.18, gain: 0.07 });
-    this.tone(mtof(this.root + n + 12), { type: 'triangle', decay: 0.08, gain: 0.025 });
+    // a fine steel tick and a small bell, tuned to the pad
+    this.burst({ dur: 0.05, freq: 3400, q: 7, gain: 0.1 });
+    this.tone(mtof(this.root + n + 12), { type: 'triangle', attack: 0.002, decay: 0.28, gain: 0.13 });
+    this.tone(mtof(this.root + n + 24), { type: 'sine', attack: 0.002, decay: 0.16, gain: 0.05 });
   }
 
   click() {
     if (!this.ok()) return;
-    this.tone(mtof(this.root + 7), { type: 'triangle', decay: 0.12, gain: 0.12 });
-    this.tone(mtof(this.root + 12), { type: 'sine', decay: 0.3, gain: 0.1, when: 0.06 });
+    this.burst({ dur: 0.08, freq: 1800, q: 5, gain: 0.16 });
+    this.tone(mtof(this.root), { type: 'triangle', attack: 0.002, decay: 0.3, gain: 0.2 });
+    this.tone(mtof(this.root + 7), { type: 'sine', attack: 0.002, decay: 0.5, gain: 0.12, when: 0.05 });
+    this.tone(mtof(this.root - 12), { type: 'sine', attack: 0.005, decay: 0.4, gain: 0.2 });
   }
 
   portal(i = 0) {
@@ -197,7 +217,135 @@ class SoundEngine {
     src.start(t);
   }
 
+  noiseBuffer(sec) {
+    if (!this._nb || this._nb.duration < sec) {
+      const ctx = this.ctx, len = Math.ceil(ctx.sampleRate * Math.max(sec, 1));
+      const b = ctx.createBuffer(1, len, ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this._nb = b;
+    }
+    return this._nb;
+  }
+
+  /** a shaped burst of noise: clanks, scrapes, rumbles, crackles */
+  burst({ when = 0, dur = 0.1, freq = 2000, q = 1, type = 'bandpass', gain = 0.2, attack = 0.004, to = this.sfx, sweep = null } = {}) {
+    const ctx = this.ctx, t = ctx.currentTime + when;
+    const src = ctx.createBufferSource(); src.buffer = this.noiseBuffer(dur + 0.1);
+    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, t);
+    if (sweep) f.frequency.exponentialRampToValueAtTime(sweep, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(to);
+    src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.05);
+  }
+
+  /** the portcullis rises: a ratcheting chain, a grinding of iron in stone, a deep rumble */
+  portcullis() {
+    if (!this.ok()) return;
+    for (let i = 0; i < 26; i++) {
+      const w = i * 0.105 + Math.random() * 0.03;
+      this.burst({ when: w, dur: 0.07, freq: 2200 + Math.random() * 1800, q: 9, gain: 0.18 });
+      this.tone(900 + Math.random() * 600, { type: 'triangle', attack: 0.001, decay: 0.07, gain: 0.035, when: w });
+    }
+    this.burst({ dur: 2.9, freq: 220, q: 0.8, type: "lowpass", gain: 0.4, attack: 0.5, sweep: 120 });
+    this.tone(46, { type: 'sine', attack: 0.4, decay: 2.6, gain: 0.3 });
+  }
+
+  /** the great doors: a boom, a long groan of timber and iron, a final thud */
+  gate(scale = 1) {
+    if (!this.ok()) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    this.tone(55, { type: "sine", attack: 0.01, decay: 2.2, gain: 0.85 * scale });
+    this.tone(82, { type: "sine", attack: 0.01, decay: 1.2, gain: 0.35 * scale });
+    this.tone(110, { type: 'triangle', attack: 0.01, decay: 0.9, gain: 0.2 * scale, when: 0.02 });
+    // the groan
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(140, t + 0.15); o.frequency.exponentialRampToValueAtTime(62, t + 2.4);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 7; bp.frequency.setValueAtTime(520, t); bp.frequency.exponentialRampToValueAtTime(260, t + 2.4);
+    const trem = ctx.createOscillator(); trem.frequency.value = 11; const tg = ctx.createGain(); tg.gain.value = 0.04 * scale;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t + 0.15); g.gain.linearRampToValueAtTime(0.12 * scale, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.6);
+    trem.connect(tg).connect(g.gain); trem.start(t); trem.stop(t + 2.7);
+    o.connect(bp).connect(g).connect(this.sfx); o.start(t + 0.15); o.stop(t + 2.7);
+    this.burst({ dur: 2.4, freq: 160, type: 'lowpass', gain: 0.2 * scale, attack: 0.3, sweep: 90 });
+    // timber settling against the stone
+    this.tone(70, { type: 'sine', attack: 0.005, decay: 1.2, gain: 0.4 * scale, when: 2.3 });
+    this.burst({ when: 2.3, dur: 0.4, freq: 300, type: 'lowpass', gain: 0.3 * scale });
+  }
+  keepDoors() { this.gate(0.7); }
+
+  /** a long horn across the snow */
+  horn(note = 38, hold = 3.2, gain = 0.09) {
+    if (!this.ok()) return;
+    const ctx = this.ctx, t = ctx.currentTime;
+    [0, 7.02].forEach((iv, k) => {
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(note + iv);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(300, t); lp.frequency.linearRampToValueAtTime(1100, t + hold * 0.4); lp.frequency.linearRampToValueAtTime(400, t + hold);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain / (k + 1), t + 0.5); g.gain.setValueAtTime(gain / (k + 1), t + hold * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + hold + 0.8);
+      o.connect(lp).connect(g); g.connect(this.sfx); g.connect(this.verb);
+      o.start(t); o.stop(t + hold + 1);
+    });
+  }
+  bridge() { this.horn(38, 3.4, 0.08); }
+
+  /** the light from the great window: a choir swells out of the dark and bells shimmer over it */
+  light() {
+    if (!this.ok()) return;
+    [50, 57, 62, 66, 69, 74].forEach((m, i) => {
+      this.tone(mtof(m), { type: 'sine', attack: 1.6, decay: 3.4, gain: 0.05, when: i * 0.12 });
+      this.tone(mtof(m) * 1.004, { type: 'triangle', attack: 1.8, decay: 3.2, gain: 0.018, when: i * 0.12 });
+    });
+    [86, 90, 93, 98, 102].forEach((m, i) => this.tone(mtof(m), { type: 'sine', attack: 0.004, decay: 2.2, gain: 0.03, when: 0.9 + i * 0.16 }));
+    this.whoosh(0.2);
+  }
+
+  /** as the page rises: horns and a drum roll, then a soft chord */
+  fanfare() {
+    if (!this.ok()) return;
+    const ctx = this.ctx;
+    [[0, 62, 0.5], [0.42, 69, 0.5], [0.84, 74, 1.8]].forEach(([w, m, d]) => {
+      const t = ctx.currentTime + w;
+      [0, 12].forEach((iv, k) => {
+        const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m + iv - 12);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.8;
+        const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06 / (k + 1), t + 0.07); g.gain.setValueAtTime(0.06 / (k + 1), t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.5);
+        o.connect(lp).connect(g); g.connect(this.sfx); g.connect(this.verb);
+        o.start(t); o.stop(t + d + 0.6);
+      });
+    });
+    for (let i = 0; i < 6; i++) this.tone(70 - i * 2, { type: 'sine', attack: 0.004, decay: 0.5, gain: 0.3, when: i * 0.14 });
+    this.tone(55, { type: 'sine', attack: 0.004, decay: 1.6, gain: 0.45, when: 0.9 });
+  }
+
+  /** entering a new place on the page: a stone chime and a breath of wind */
+  sectionIn() {
+    if (!this.ok()) return;
+    const now = performance.now();
+    if (now - (this._lastSection || 0) < 1200) return;
+    this._lastSection = now;
+    this.tone(mtof(this.root + 12), { type: 'sine', attack: 0.004, decay: 1.4, gain: 0.05 });
+    this.tone(mtof(this.root + 19), { type: 'sine', attack: 0.004, decay: 1.1, gain: 0.03, when: 0.09 });
+    this.tone(mtof(this.root - 12), { type: 'sine', attack: 0.01, decay: 1.6, gain: 0.12 });
+    this.whoosh(0.05);
+  }
+
+  /** fire crackle while you are indoors */
+  crackle(on) {
+    if (!this.ctx) return;
+    clearInterval(this._crackle); this._crackle = null;
+    if (!on) return;
+    this._crackle = setInterval(() => {
+      if (!this.ok() || Math.random() < 0.35) return;
+      this.burst({ dur: 0.03 + Math.random() * 0.05, freq: 1500 + Math.random() * 3500, q: 1.5, type: 'bandpass', gain: 0.03 + Math.random() * 0.05 });
+    }, 140);
+  }
+
   enter() {
+    if (!this.ok()) return;
+    this.gate(1);
+    this.horn(38, 2.8, 0.07);
+    return;
+  }
+  enterOld() {
     if (!this.ok()) return;
     this.whoosh();
     [0, 7, 12, 16, 19].forEach((n, k) => this.tone(mtof(this.root - 12 + n), { type: 'sine', attack: 0.02, decay: 2.2, gain: 0.07, when: 0.1 + k * 0.09 }));

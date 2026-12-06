@@ -23,7 +23,8 @@ const HAZE = new THREE.Color('#1d2c24');
 const HAZE_LIT = new THREE.Color('#8aa592');
 const LIME = new THREE.Color('#79d900');
 const ORANGE = new THREE.Color('#ff9100');
-const MOON_DIR = new THREE.Vector3(-0.5, 0.55, -0.7).normalize();
+const MOON_DIR = new THREE.Vector3(-0.72, 0.62, -0.36).normalize(); // side light from the left: shapes read, long shadows
+const ISLAND = 0.468;      // radius of the land (in terrain widths); past it the cliffs drop into the mist
 
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -198,7 +199,7 @@ class WaterPass extends Pass {
 }
 
 export class World {
-  constructor(container, { onPortalHover, onPortalClick, onLandmarkClick, labels, landmarkLabel } = {}) {
+  constructor(container, { onPortalHover, onPortalClick, onLandmarkClick, labels, landmarkLabel, safeArea } = {}) {
     this.el = container;
     this.onPortalHover = onPortalHover || (() => {});
     this.onPortalClick = onPortalClick || (() => {});
@@ -206,6 +207,7 @@ export class World {
     this.labels = labels || [];
     this.labelLayer = this.labels[0] ? this.labels[0].parentElement : null;
     this.landmarkLabel = landmarkLabel || null;
+    this.safeArea = safeArea || null;
     this.mobile = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
     this.mouse = new THREE.Vector2(0, 0);
     this.mouseUv = new THREE.Vector2(0.5, 0.5);
@@ -242,6 +244,7 @@ export class World {
     this.buildSky();
     this.buildTerrain();
     this.buildRiver();
+    this.buildBirds();
     this.buildLights();
     this.buildThread();
     this.buildPortals();
@@ -264,7 +267,8 @@ export class World {
   rawHeight(x, z) {
     const u = x / SIZE + 0.5, v = z / SIZE + 0.5;
     const hm = this.hm.sample(u, v);
-    const edge = smooth(0.5, 0.33, Math.max(Math.abs(u - 0.5), Math.abs(v - 0.5))); // 1 inside, 0 at the rim
+    const ru = Math.hypot(u - 0.5, v - 0.5);
+    const edge = smooth(ISLAND, 0.33, ru); // 1 inside, 0 at the rim mountains
     const r = Math.hypot(x, z);
     const mass = smooth(0.34, 0.74, hm); // steep cliff walls along the stroke, flat tops
     const erosion = fbm2(x * 0.11 + 11, z * 0.11 - 3, 4);
@@ -276,7 +280,10 @@ export class World {
     const step = 2.2, t = m / step, f = t - Math.floor(t);
     m = m * 0.35 + (Math.floor(t) + smooth(0.35, 0.92, f)) * step * 0.65;
     const h = m + hills + mountains - (1 - edge) * 0.5;
-    return h + rough * (0.45 + mass * 0.9);
+    const land = h + rough * (0.45 + mass * 0.9);
+    // the world is a round island: its rim mountains break off in ragged cliffs into the mist
+    const fall = smooth(ISLAND - 0.006, ISLAND + 0.022, ru + (fbm2(x * 0.09 + 3, z * 0.09 - 8, 3) - 0.5) * 0.03);
+    return land * (1 - fall) - fall * 44;
   }
 
   groundHeight(x, z) {
@@ -298,6 +305,43 @@ export class World {
     const H = this.heights, w = n + 1;
     const a = H[r0 * w + c0], b = H[r0 * w + c0 + 1], c = H[(r0 + 1) * w + c0], d = H[(r0 + 1) * w + c0 + 1];
     return (a * (1 - tx) + b * tx) * (1 - tz) + (c * (1 - tx) + d * tx) * tz;
+  }
+
+  /**
+   * Moonlight and occlusion, baked once from the height grid: for each texel, march towards the
+   * moon to see if a ridge blocks it (soft-edged), and compare the ground with its surroundings
+   * to darken hollows and the feet of cliffs.
+   */
+  bakeLight() {
+    const R = this.mobile ? 160 : 256, cell = SIZE / R;
+    const data = new Uint16Array(R * R * 4);
+    const half = THREE.DataUtils.toHalfFloat;
+    const dx = MOON_DIR.x, dz = MOON_DIR.z, hl = Math.hypot(dx, dz), ux = dx / hl, uz = dz / hl, rise = MOON_DIR.y / hl;
+    const dirs = Array.from({ length: 8 }, (_, k) => [Math.cos(k * Math.PI / 4), Math.sin(k * Math.PI / 4)]);
+    for (let j = 0; j < R; j++) {
+      for (let i = 0; i < R; i++) {
+        const x = (i + 0.5) * cell - SIZE / 2, z = (j + 0.5) * cell - SIZE / 2;
+        const h = this.heightAt(x, z);
+        // the shadow line: how high a point here must be to see the moon over everything towards it
+        let line = -99;
+        for (let k = 1, d = 0.6; k <= 30; k++, d *= 1.16) {
+          const sx = x + ux * d, sz = z + uz * d;
+          if (Math.abs(sx) > SIZE / 2 || Math.abs(sz) > SIZE / 2) break;
+          line = Math.max(line, this.heightAt(sx, sz) - d * rise);
+        }
+        let occ = 0;
+        for (const r of [1.2, 3.5, 8]) {
+          for (const [cx, cz] of dirs) occ += Math.max(0, Math.min(1, (this.heightAt(x + cx * r, z + cz * r) - h) / (r * 0.9)));
+        }
+        const ao = 1 - Math.min(1, occ / 12);
+        const o = (j * R + i) * 4;
+        data[o] = half(line); data[o + 1] = half(ao); data[o + 2] = half(h); data[o + 3] = half(1);
+      }
+    }
+    const tex = new THREE.DataTexture(data, R, R, THREE.RGBAFormat, THREE.HalfFloatType);
+    tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    return tex;
   }
 
   slopeAt(x, z) {
@@ -351,6 +395,7 @@ export class World {
     }
     geo.computeVertexNormals();
     geo.computeBoundingSphere();
+    const lightTex = this.bakeLight();
 
     const tex = new THREE.CanvasTexture(this.hm.canvas);
     tex.flipY = false; // canvas rows run along +z, same as the CPU sampler
@@ -370,6 +415,8 @@ export class World {
         uPools: { value: pools },
         uPoolCols: { value: poolCols },
         uPoolPow: { value: new Array(MAX_POOLS).fill(0) },
+        uLight: { value: lightTex },
+        uMoon: { value: MOON_DIR },
       },
       vertexShader: `
         ${NOISE_GLSL}
@@ -388,6 +435,7 @@ export class World {
         ${NOISE_GLSL}
         #define POOLS ${MAX_POOLS}
         uniform float uTime; uniform vec3 uFog; uniform vec3 uLime; uniform float uFogD;
+        uniform sampler2D uLight; uniform vec3 uMoon; uniform float uSize;
         uniform vec3 uPools[POOLS]; uniform vec3 uPoolCols[POOLS]; uniform float uPoolPow[POOLS];
         varying float vThread; varying vec3 vWorld; varying vec3 vN; varying float vRough;
         void main(){
@@ -396,26 +444,54 @@ export class World {
           float e = 0.12;
           float b0 = fbm(q), bx = fbm(q + vec2(e, 0.0)), bz = fbm(q + vec2(0.0, e));
           vec3 n = normalize(normalize(vN) + vec3(b0 - bx, 0.0, b0 - bz) * 2.2);
-          vec3 moon = normalize(vec3(-0.5, 0.55, -0.7));
           float slope = 1.0 - n.y;
-          // light falls from above: lit ledges, dark walls, darker deep valleys
-          float top = pow(max(n.y, 0.0), 2.0);
-          float diff = max(dot(n, moon), 0.0);
-          vec3 deep = vec3(0.012, 0.02, 0.017);
-          vec3 wall = vec3(0.06, 0.085, 0.072);
-          vec3 ledge = vec3(0.16, 0.21, 0.18);
-          vec3 base = mix(ledge, wall, smoothstep(0.12, 0.5, slope));
-          base = mix(deep, base, smoothstep(-0.6, 6.0, vWorld.y));
-          base *= 0.7 + vRough * 0.6;
+          float rad = length(vWorld.xz);
+          if (rad > uSize * 0.5) discard;
+          vec3 lt = texture2D(uLight, vWorld.xz / uSize + 0.5).rgb; // r: shadow line height, g: occlusion, b: ground height
+          float shade = smoothstep(lt.r - 0.7, lt.r + 0.15, vWorld.y); // a little allowance so small bumps do not shadow themselves
+          // occlusion belongs to the ground; up a wall it fades out
+          float ao = mix(lt.g, 1.0, smoothstep(0.5, 4.0, vWorld.y - lt.b) * 0.6);
+          // ground: moss and grass on the flats, soil where it tilts, bare stone on the walls,
+          // frost on the high rim peaks; every patch varied by noise
+          float v1 = fbm(vWorld.xz * 0.35), v2 = fbm(vWorld.xz * 3.1 + 7.0);
+          vec3 grass = mix(vec3(0.030, 0.052, 0.024), vec3(0.062, 0.085, 0.034), v1);
+          grass = mix(grass, vec3(0.075, 0.072, 0.040), smoothstep(0.55, 0.8, v2) * 0.5); // dry tufts
+          vec3 soil = mix(vec3(0.060, 0.046, 0.032), vec3(0.085, 0.068, 0.046), v2);
+          // stone textured from three sides, so steep walls stay crisp instead of smearing
+          vec3 an = abs(normalize(vN)); an /= (an.x + an.y + an.z);
+          float tri = fbm(vWorld.zy * 0.9) * an.x + fbm(vWorld.xy * 0.9) * an.z + fbm(vWorld.xz * 0.9) * an.y;
+          float fine = fbm(vWorld.zy * 4.2) * an.x + fbm(vWorld.xy * 4.2) * an.z + fbm(vWorld.xz * 4.2) * an.y;
+          float crack = smoothstep(0.035, 0.0, abs(fine - 0.5)) * 0.55;
+          vec3 rock = mix(vec3(0.095, 0.094, 0.088), vec3(0.175, 0.168, 0.152), tri);
+          rock *= (0.8 + 0.4 * fine) * (1.0 - crack);
+          float rockMask = smoothstep(0.16, 0.4, slope + (v2 - 0.5) * 0.18);
+          vec3 base = mix(grass, soil, smoothstep(0.07, 0.17, slope) * 0.7);
+          base = mix(base, rock, rockMask);
           // strata bands on the cliff faces
-          base += smoothstep(0.6, 1.0, sin(vWorld.y * 5.5 + vRough * 4.0)) * slope * 0.035;
-          vec3 col = base * (0.12 + top * 0.4 + diff * 0.4) + vec3(0.008, 0.013, 0.011);
+          base *= 1.0 + smoothstep(0.6, 1.0, sin(vWorld.y * 5.5 + vRough * 4.0)) * rockMask * 0.22;
+          float frost = smoothstep(11.0, 19.0, vWorld.y + v1 * 5.0) * smoothstep(48.0, 62.0, rad) * smoothstep(0.55, 0.15, slope);
+          base = mix(base, vec3(0.42, 0.46, 0.50), frost * 0.85);
+          // below the rim the cliffs fall away into the mist
+          float under = smoothstep(-2.0, -30.0, vWorld.y);
+          // light: cool directional moon with baked shadows, a dim sky dome, a little bounce
+          vec3 moonCol = vec3(0.60, 0.70, 0.92);
+          vec3 skyCol = vec3(0.075, 0.10, 0.14);
+          float diff = max(dot(n, uMoon), 0.0);
+          float wrap = max(dot(n, uMoon) * 0.5 + 0.5, 0.0) * 0.12; // soft light wrapping into the shade
+          float hemi = 0.55 + 0.45 * n.y;
+          vec3 light = moonCol * (diff * shade * 2.7 + wrap * (0.5 + 0.5 * shade) * 2.0) + skyCol * hemi * (0.35 + 0.65 * ao) * 3.0;
+          vec3 col = base * light * mix(0.55, 1.0, ao);
+          // a cold sheen on wet stone and frost facing the moon
+          vec3 vdir = normalize(cameraPosition - vWorld);
+          float spec = pow(max(dot(reflect(-uMoon, n), vdir), 0.0), 24.0) * shade;
+          col += moonCol * spec * (rockMask * 0.05 + frost * 0.18);
+          col = mix(col, uFog * 0.9, under);
           // the lime thread along the ligature
           float ridge = smoothstep(0.35, 0.85, vThread);
           float pulse = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(vWorld.z * 0.6 - vWorld.x * 0.2 - uTime * 1.6), 3.0);
           col += uLime * ridge * pulse * 0.34;
           // dark water in the lowest ground, with a cold shimmer
-          float low = smoothstep(0.35, -0.4, vWorld.y);
+          float low = smoothstep(0.35, -0.4, vWorld.y) * smoothstep(-3.2, -1.8, vWorld.y); // pools only, not the cliffs below the rim
           float shimmer = smoothstep(0.62, 1.0, fbm(vWorld.xz * 1.4 + vec2(uTime * 0.15, 0.0)));
           col = mix(col, vec3(0.02, 0.035, 0.03) + vec3(0.06, 0.1, 0.07) * shimmer, low * 0.8);
           // every portal pools light on its plateau; more when it is active
@@ -445,6 +521,7 @@ export class World {
         const x = at(i), z = at(j), u = x / SIZE + 0.5, v = z / SIZE + 0.5;
         let c = 1 + Math.max(0, this.rawHeight(x, z)) * 0.3 + fbm2(x * 0.09 + 40, z * 0.09 - 12, 3) * 2.5;
         c += (x / 40) ** 2 * 6; // stay near the middle of the view, weaving between the places
+        if (Math.hypot(u - 0.5, v - 0.5) > ISLAND - 0.012) c += 400; // never off the island
         if (this.hm.sample(u, v, 0) > 0.28) c += 40; // keep the mark readable
         for (const f of this.flats) {
           const d = Math.hypot(x - f.x, z - f.z), keep = f.r1 + 2.5;
@@ -454,7 +531,10 @@ export class World {
       }
     }
     // Dijkstra from the back rim until the front rim is reached
-    const startI = Math.round((22 + SIZE / 2) / cell);
+    const startCol = Math.round((22 + SIZE / 2) / cell);
+    let startRow = 0; // the first cell inside the back rim
+    while (Math.hypot(at(startCol) / SIZE, at(startRow) / SIZE) > ISLAND - 0.03) startRow++;
+    const startI = startRow * N + startCol;
     const dist = new Float32Array(N * N).fill(Infinity), prev = new Int32Array(N * N).fill(-1);
     const heap = []; // [d, idx]
     const push = (d, k) => { heap.push([d, k]); let c = heap.length - 1; while (c) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
@@ -465,7 +545,7 @@ export class World {
       const [d, k] = pop();
       if (d > dist[k]) continue;
       const i = k % N, j = (k / N) | 0;
-      if (j === N - 1 && Math.abs(at(i)) < 30) { goal = k; break; }
+      if (at(j) > 0 && Math.hypot(at(i) / SIZE, at(j) / SIZE) > ISLAND - 0.03 && Math.abs(at(i)) < 30) { goal = k; break; }
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         if (!di && !dj) continue;
         const ni = i + di, nj = j + dj;
@@ -478,7 +558,7 @@ export class World {
     for (let k = goal; k >= 0; k = prev[k]) route.push([at(k % N), at((k / N) | 0)]);
     route.reverse();
     // run it off both edges, then round the corners (Chaikin) and resample evenly
-    route.unshift([route[0][0], -SIZE / 2 - 6]); route.push([route[route.length - 1][0], SIZE / 2 + 6]);
+    { const [lx, lz] = route[route.length - 1]; const r = Math.hypot(lx, lz); route.push([lx / r * SIZE * 0.56, lz / r * SIZE * 0.56]); } // over the edge: a waterfall
     for (let it = 0; it < 4; it++) {
       const out = [route[0]];
       for (let k = 0; k < route.length - 1; k++) {
@@ -497,9 +577,10 @@ export class World {
     }
     // water level: follows the land, smoothed, and only ever runs downhill
     const raw = pts.map(([x, z]) => this.rawHeight(x, z));
-    const sm = raw.map((_, i) => { let a = 0, w = 0; for (let k = -14; k <= 14; k++) { const v = raw[Math.min(raw.length - 1, Math.max(0, i + k))], g = Math.exp(-(k * k) / 60); a += v * g; w += g; } return a / w; });
+    const sm = raw.map((_, i) => { let a = 0, w = 0; for (let k = -14; k <= 14; k++) { const v = Math.max(-1, raw[Math.min(raw.length - 1, Math.max(0, i + k))]), g = Math.exp(-(k * k) / 60); a += v * g; w += g; } return a / w; });
     const level = []; let lv = Infinity;
-    sm.forEach((h) => { lv = Math.max(-1.1, Math.min(lv, h - 0.45)); level.push(lv); });
+    // on the island it pools no lower than -1.1; past the edge it falls with the cliff
+    sm.forEach((h, i) => { const off = Math.hypot(pts[i][0], pts[i][1]) > SIZE * (ISLAND - 0.004); lv = Math.max(off ? -60 : -1.1, Math.min(lv, (off ? raw[i] : h) - 0.45)); level.push(lv); });
     this.river = { pts, level, step, half: 2.4, bank: 7 };
 
     // stamp distance-to-river and water level into a fine grid for fast lookups
@@ -1069,6 +1150,120 @@ export class World {
   }
 
   /* ---------- fireflies ---------- */
+  /* ---------- birds: loose flocks crossing the world, and a few soaring over the places ---------- */
+  buildBirds() {
+    // flight paths: centre (x, y, z), radius; then angular speed, start angle, ellipse, figure-eight
+    const paths = [
+      [[0, 20, -10, 42], [0.12, 0.0, 0.6, 0]],      // round the massif
+      [[-20, 15, 22, 30], [-0.13, 2.1, 0.8, 1]],    // figure-eights over the river
+      [[15, 29, -30, 55], [-0.08, 4.0, 0.5, 0]],    // high and wide, near the far mountains
+    ];
+    const flockSizes = this.mobile ? [8, 7, 6] : [13, 11, 9];
+    // lone birds circling slowly above a few of the places, mostly gliding
+    [2, 6, 9, 4].slice(0, this.mobile ? 2 : 4).forEach((k, i) => {
+      const p = this.placesXZ[k % this.placesXZ.length];
+      paths.push([[p.x, 24 + i * 2.5, p.y, 8 + i * 1.5], [0.26 * (i % 2 ? -1 : 1), i * 1.7, 1, 0]]);
+      flockSizes.push(1);
+    });
+
+    // one bird: a slim body and two wings, each in an inner and an outer panel so the tips can lag
+    const v = [], wing = [];
+    const tri = (a, b, c) => { v.push(...a, ...b, ...c); [a, b, c].forEach((q) => wing.push(Math.abs(q[0]))); };
+    tri([0, 0, 0.5], [-0.1, 0, -0.2], [0.1, 0, -0.2]);                       // head and body
+    tri([-0.1, 0, -0.2], [0.1, 0, -0.2], [0, 0, -0.5]);                      // tail
+    tri([-0.1, 0, -0.2], [0, 0, -0.5], [-0.16, 0, -0.52]);                   // forked tail tips
+    tri([0.1, 0, -0.2], [0, 0, -0.5], [0.16, 0, -0.52]);
+    for (const sx of [-1, 1]) {
+      tri([sx * 0.06, 0, 0.26], [sx * 0.06, 0, -0.2], [sx * 0.46, 0, 0.16]);     // broad inner wing
+      tri([sx * 0.06, 0, -0.2], [sx * 0.46, 0, -0.14], [sx * 0.46, 0, 0.16]);
+      tri([sx * 0.46, 0, 0.16], [sx * 0.46, 0, -0.14], [sx * 0.95, 0, -0.18]);   // swept outer wing to the tip
+      tri([sx * 0.46, 0, 0.16], [sx * 0.95, 0, -0.18], [sx * 0.82, 0, 0.0]);
+    }
+    const total = flockSizes.reduce((a, b) => a + b, 0);
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    geo.setAttribute('aWing', new THREE.Float32BufferAttribute(wing, 1));
+    const flock = new Float32Array(total), off = new Float32Array(total * 3), seed = new Float32Array(total), size = new Float32Array(total);
+    const rand = rng(919);
+    let n = 0;
+    flockSizes.forEach((count, f) => {
+      for (let i = 0; i < count; i++, n++) {
+        flock[n] = f;
+        const lone = count === 1;
+        // a loose, ragged cluster, longer than it is wide
+        off.set(lone ? [0, 0, 0] : [(rand() - 0.5) * 7, (rand() - 0.5) * 2.4, (rand() - 0.5) * 9], n * 3);
+        seed[n] = rand();
+        size[n] = (lone ? 2.9 : 1.75) + rand() * 0.6;
+      }
+    });
+    geo.setAttribute('aFlock', new THREE.InstancedBufferAttribute(flock, 1));
+    geo.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 3));
+    geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 1));
+    geo.setAttribute('aSize', new THREE.InstancedBufferAttribute(size, 1));
+    geo.instanceCount = total;
+    const F = paths.length;
+    this.birdMat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide, depthWrite: false, depthTest: false, transparent: true,
+      uniforms: {
+        uTime: this.uniforms.uTime,
+        uC: { value: paths.map(([c]) => new THREE.Vector4(...c)) },
+        uP: { value: paths.map(([, q]) => new THREE.Vector4(...q)) },
+        uDepth: { value: null }, uRes: { value: new THREE.Vector2(1, 1) },
+        uFog: { value: FOG }, uHaze: { value: HAZE_LIT },
+      },
+      vertexShader: `
+        #define F ${F}
+        attribute float aWing; attribute float aFlock; attribute vec3 aOff; attribute float aSeed; attribute float aSize;
+        uniform float uTime; uniform vec4 uC[F]; uniform vec4 uP[F];
+        varying float vDist; varying float vTip;
+        vec3 pathAt(int f, float t){
+          vec4 c = uC[f], p = uP[f];
+          float a = t * p.x + p.y;
+          float zf = p.w > 0.5 ? sin(a * 2.0) : sin(a);       // a figure-eight or an ellipse
+          return c.xyz + vec3(cos(a) * c.w, sin(a * 1.7 + p.y) * 1.8, zf * c.w * p.z);
+        }
+        void main(){
+          int f = int(aFlock + 0.5);
+          float t = uTime - aSeed * 0.8;                       // stragglers trail a little behind
+          vec3 P = pathAt(f, t), P2 = pathAt(f, t + 0.08);
+          vec3 fwd = normalize(P2 - P);
+          vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
+          vec3 up = cross(right, fwd);
+          // each bird wanders around its place in the flock
+          vec3 o = aOff + vec3(sin(uTime * 0.7 + aSeed * 20.0) * 0.9, sin(uTime * 1.1 + aSeed * 9.0) * 0.5, cos(uTime * 0.6 + aSeed * 13.0) * 1.1);
+          vec3 centre = P + right * o.x + up * o.y + fwd * o.z;
+          // bursts of flapping, then a glide; lone birds mostly soar
+          bool lone = length(aOff) < 0.001;
+          float flapping = smoothstep(-0.1, 0.45, sin(uTime * 0.4 + aSeed * 6.28)) * (lone ? 0.35 : 1.0);
+          float beat = sin(uTime * (7.5 + aSeed * 3.0) + aSeed * 40.0 - aWing * 1.4);   // the tips lag the shoulders
+          vec3 lp = position;
+          lp.y += beat * aWing * 0.42 * flapping + aWing * 0.07 * (1.0 - flapping);    // a slight V while gliding
+          lp.x *= 1.0 - abs(beat) * 0.06 * flapping;                                    // wings fold in on the stroke
+          lp *= aSize;
+          // bank into the turn
+          float bank = clamp(dot(normalize(pathAt(f, t + 0.3) - P2), right) * 2.5, -0.6, 0.6);
+          vec3 r2 = normalize(right * cos(bank) + up * sin(bank)), u2 = cross(r2, fwd);
+          vec3 w = centre + r2 * lp.x + u2 * lp.y + fwd * lp.z;
+          vec4 mv = viewMatrix * vec4(w, 1.0);
+          vDist = -mv.z; vTip = aWing;
+          gl_Position = projectionMatrix * mv;
+        }`,
+      fragmentShader: `
+        uniform sampler2D uDepth; uniform vec2 uRes; uniform vec3 uFog; uniform vec3 uHaze;
+        varying float vDist; varying float vTip;
+        void main(){
+          if (gl_FragCoord.z > texture2D(uDepth, gl_FragCoord.xy / uRes).x) discard; // behind a hill
+          // dark silhouettes, the wing edges catching a little moonlight
+          vec3 col = vec3(0.004, 0.006, 0.005) + vec3(0.03, 0.04, 0.035) * smoothstep(0.5, 0.86, vTip);
+          col = mix(col, uHaze * 0.08, clamp(vDist / 500.0, 0.0, 0.6));
+          gl_FragColor = vec4(col, 1.0);
+        }`,
+    });
+    this.birds = new THREE.Mesh(geo, this.birdMat);
+    this.birds.frustumCulled = false;
+    this.waterScene.add(this.birds); // drawn after the haze, like the river, so they stay crisp
+  }
+
   buildFireflies() {
     const count = this.mobile ? 1400 : 2800;
     const pos = new Float32Array(count * 3);
@@ -1137,6 +1332,7 @@ export class World {
     this.hazePass.uniforms.uTime = this.uniforms.uTime;
     this.composer.addPass(this.hazePass);
     this.waterMat.uniforms.uDepth.value = this.sceneRT.depthTexture;
+    this.birdMat.uniforms.uDepth.value = this.sceneRT.depthTexture;
     this.composer.addPass(new WaterPass(this.waterScene, this.camera));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.75, 0.65, 0.86);
     this.composer.addPass(this.bloom);
@@ -1281,8 +1477,65 @@ export class World {
     this.camera.aspect = w / h;
     this.camera.fov = w < 700 ? 54 : 40;
     this.camera.updateProjectionMatrix();
+    this.fit = null; // re-framed for the new size on the next frame
     this.trailMat.uniforms.uAspect.value = w / h;
     if (this.smokeMat) this.smokeMat.uniforms.uViewH.value = h * this.renderer.getPixelRatio();
+  }
+
+  /**
+   * Frame the overview for this screen: find the camera distance, angle and aim that show the
+   * whole world (its outer rim, every place-light and the rising sign) as large as possible,
+   * keeping the lights clear of the header and the headline (the safe area from the page).
+   */
+  fitOverview() {
+    const cam = this.camera.clone();
+    const tx = this.target.x, tz = this.target.z;
+    const ty = Math.max(0, this.heightAt(tx, tz)) * 0.7;
+    const safe = this.safeArea ? this.safeArea() : { top: 0.1, bottom: 0.7 };
+    const ndc = (f) => 1 - 2 * f;
+    const topN = ndc(Math.max(0.04, safe.top)), lightBotN = ndc(Math.min(0.96, safe.bottom));
+    // the rim of the world, the lights (and the air just above them) and the risen sign
+    const rim = [], lights = [], sign = [];
+    for (let i = 0; i < 40; i++) {
+      // the rim peaks just inside the edge, and the cliff below the edge as it fades into the mist
+      const a = (i / 40) * Math.PI * 2, r = SIZE * (ISLAND - 0.012), r2 = SIZE * (ISLAND + 0.01);
+      const x = Math.sin(a) * r, z = Math.cos(a) * r;
+      rim.push(new THREE.Vector3(x, Math.max(0, this.heightAt(x, z)) + 4, z), new THREE.Vector3(Math.sin(a) * r2, -12, Math.cos(a) * r2));
+    }
+    [...this.portals, this.landmark].filter(Boolean).forEach((p) => {
+      const q = p.group.position;
+      lights.push(new THREE.Vector3(q.x, q.y + 1, q.z), new THREE.Vector3(q.x, q.y + 5, q.z));
+    });
+    if (this.mark) {
+      const ms = this.markSize, top = 12 + (this.markBase - 0.5) * ms + ms * 0.5, hw = ms * this.markAspect * 0.5;
+      sign.push(new THREE.Vector3(this.markHome.x - hw, top, this.markHome.z), new THREE.Vector3(this.markHome.x + hw, top, this.markHome.z));
+    }
+    const v = new THREE.Vector3();
+    const fits = (d, ratio, lz) => {
+      for (const yaw of [-0.22, 0, 0.22]) {
+        const cx = tx - Math.sin(yaw) * d, cz = tz + Math.cos(yaw) * d;
+        const height = Math.max(d * ratio + ty, this.heightAt(cx, cz) + 5) - ty;
+        cam.position.set(cx, ty + height, cz);
+        cam.lookAt(tx, ty + 0.5, tz - 2 - lz);
+        cam.updateMatrixWorld();
+        for (const p of rim) { v.copy(p).project(cam); if (Math.abs(v.x) > (this.mobile ? 0.9 : 0.93) || v.y < -1 || v.y > topN) return false; }
+        for (const p of lights) { v.copy(p).project(cam); if (Math.abs(v.x) > 0.9 || v.y < lightBotN || v.y > topN - 0.04) return false; }
+        for (const p of sign) { v.copy(p).project(cam); if (Math.abs(v.x) > 0.99 || v.y > topN + 0.06) return false; }
+      }
+      return true;
+    };
+    const base = this.mobile ? 0.68 : 0.64;
+    let best = null;
+    for (const ratio of [base, 0.74, 0.86, 1.0]) {
+      for (let lz = -40; lz <= 40; lz += 4) {
+        let lo = 40, hi = 700;
+        if (!fits(hi, ratio, lz)) continue;
+        for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2; if (fits(m, ratio, lz)) hi = m; else lo = m; }
+        const score = hi * (1 + 0.6 * Math.abs(ratio - base)); // prefer the usual angle unless another frames much tighter
+        if (!best || score < best.score) best = { score, d: hi, h: hi * ratio, lz };
+      }
+    }
+    this.fit = best || { d: this.mobile ? 190 : 132, h: this.mobile ? 130 : 84, lz: this.mobile ? 0 : 20 };
   }
 
   setVisible(v) { this.visible = v; }
@@ -1345,8 +1598,10 @@ export class World {
     const lerp = (a, b) => a + (b - a) * z;
     const shrink = 1 - dive * 0.9;
     // z = 0: an angled view over the whole world; scrolling flies you down into it
-    const dist = (lerp(mob ? 190 : 132, mob ? 84 : 60) + (1 - ease) * 60) * shrink;
-    let height = (lerp(mob ? 130 : 84, mob ? 62 : 34) + (1 - ease) * 90 + this.mouse.y * -2) * (1 - dive * 0.93);
+    if (!this.fit) this.fitOverview();
+    const F = this.fit;
+    const dist = (lerp(F.d, mob ? 84 : 60) + (1 - ease) * 60) * shrink;
+    let height = (lerp(F.h, mob ? 62 : 34) + (1 - ease) * 90 + this.mouse.y * -2) * (1 - dive * 0.93);
     // the haze pass carries the atmosphere; keep only a light distance fade here
     this.terrainMat.uniforms.uFogD.value = 0.0042;
     this.scene.fog.density = 0.0048;
@@ -1357,7 +1612,7 @@ export class World {
     height = Math.max(height + this.target.y, this.heightAt(cx, cz) + 5) - this.target.y;
     this.camera.position.set(cx, this.target.y + height, cz);
     // on wide screens the overview tilts up a little, so there is sky over the far ridge for the mark
-    const tilt = (mob ? 0 : 20) * (1 - z) * (1 - dive);
+    const tilt = F.lz * (1 - z) * (1 - dive);
     this.camera.lookAt(this.target.x, this.target.y + 0.5 + dive * 1.5, this.target.z - 2 * shrink - tilt);
 
     // the glowing mark rises from behind the far mountains once the world opens
@@ -1449,6 +1704,7 @@ export class World {
     hu.uCamWorld.value.copy(this.camera.matrixWorld);
     hu.uCamPos.value.copy(this.camera.position);
     this.waterMat.uniforms.uRes.value.set(this.sceneRT.width, this.sceneRT.height);
+    this.birdMat.uniforms.uRes.value.copy(this.waterMat.uniforms.uRes.value);
     this.composer.render(dt);
   }
 }
